@@ -103,42 +103,45 @@ class OpenAIService {
         return cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// The server caps one categorize request at 60 items.
+    private static let categorizeBatchSize = 50
+
     /// Categorize a list of reminder/shopping items into store categories.
-    /// Returns a dictionary mapping each item title to its category string.
-    /// Items the AI cannot confidently categorize will be mapped to "Uncategorized".
+    /// Returns a dictionary keyed exactly by the titles passed in. Items nothing
+    /// fits are mapped to "Uncategorized"; a title is missing only when its AI
+    /// request failed.
+    ///
+    /// The `categorizeItems` Cloud Function answers from a category memory
+    /// shared by all users and only asks OpenAI about items it hasn't seen, so
+    /// common items cost no AI call. The prompt and category list live in
+    /// functions/categoryMemory.js.
     func categorizeItems(_ items: [String]) async throws -> [String: String] {
         guard !items.isEmpty else { return [:] }
 
-        let systemPrompt = ChatMessage(
-            role: "system",
-            content: """
-            You categorize shopping/reminder items into store aisle categories. \
-            Given a JSON array of item names, return a JSON object mapping each item to exactly one category. \
-            Use these categories when they fit: Produce, Dairy, Meat & Seafood, Bakery, Beverages, \
-            Snacks, Frozen, Canned Goods, Condiments & Sauces, Grains & Pasta, Household, \
-            Personal Care, Baby, Pet, Health, Electronics, Clothing, \
-            Office & Stationery, Furniture, Hardware & Tools, Home & Kitchen, \
-            Toys & Games, Sports & Outdoors, Automotive, Garden & Outdoor, Books & Media, Craft & Hobby. \
-            These items are not limited to groceries — categorize everyday non-food items too \
-            (e.g. "pencil" and "paper" are Office & Stationery, "desk" is Furniture, "screwdriver" is Hardware & Tools). \
-            Only map an item to "Uncategorized" as a last resort when it genuinely fits none of the categories above. \
-            Return ONLY the JSON object, no other text.
-            """
-        )
+        var mapping: [String: String] = [:]
+        for start in stride(from: 0, to: items.count, by: Self.categorizeBatchSize) {
+            let batch = Array(items[start..<min(start + Self.categorizeBatchSize, items.count)])
 
-        let userMessage = ChatMessage(role: "user", content: "[\(items.map { "\"\($0)\"" }.joined(separator: ", "))]")
+            let result: HTTPSCallableResult
+            do {
+                result = try await functions.httpsCallable("categorizeItems").call(["items": batch])
+            } catch {
+                #if DEBUG
+                print("OpenAIService: categorizeItems call failed: \(error)")
+                #endif
+                throw OpenAIError.networkError
+            }
 
-        let content = try await chat(
-            messages: [systemPrompt, userMessage],
-            temperature: 0.0,
-            maxTokens: 512
-        )
-
-        guard let jsonData = Self.stripCodeFences(content).data(using: .utf8),
-              let mapping = try? JSONSerialization.jsonObject(with: jsonData) as? [String: String] else {
-            throw OpenAIError.invalidResponse
+            guard let data = result.data as? [String: Any],
+                  let categories = data["categories"] as? [String: Any] else {
+                throw OpenAIError.invalidResponse
+            }
+            for (title, category) in categories {
+                if let category = category as? String {
+                    mapping[title] = category
+                }
+            }
         }
-
         return mapping
     }
 

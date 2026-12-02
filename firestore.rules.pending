@@ -316,6 +316,15 @@ service cloud.firestore {
     }
 
     // ============================================================
+    // Item Category Memory (shared Smart Category answers)
+    // ============================================================
+    match /item_category_memory/{key} {
+      // Read and written only by the categorizeItems Cloud Function. A client
+      // that could write here could teach every user wrong categories.
+      allow read, write: if false;
+    }
+
+    // ============================================================
     // Shared Store Groups
     // ============================================================
     match /shared_store_groups/{groupId} {
