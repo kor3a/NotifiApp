@@ -45,6 +45,7 @@ const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 const { getMessaging } = require('firebase-admin/messaging');
 const { getStorage } = require('firebase-admin/storage');
 const { getAuth } = require('firebase-admin/auth');
+const categoryMemory = require('./categoryMemory');
 
 initializeApp();
 
@@ -1194,39 +1195,159 @@ exports.openAIChat = onCall(
             );
         }
 
-        let response;
-        try {
-            response = await fetch('https://api.openai.com/v1/chat/completions', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${apiKey}`,
-                },
-                body: JSON.stringify({
-                    model: chosenModel,
-                    messages: sanitizedMessages,
-                    temperature: chosenTemperature,
-                    max_tokens: chosenMaxTokens,
-                }),
-            });
-        } catch (err) {
-            console.error('openAIChat: fetch failed', err);
-            throw new HttpsError('unavailable', 'AI request failed.');
+        // Older app builds categorize items through this generic proxy. Send
+        // those through the shared category memory too, so they stop paying
+        // for items the memory already knows. Anything that isn't exactly that
+        // request falls through to the plain proxy below.
+        const legacyItems = legacyCategorizeItems(sanitizedMessages);
+        if (legacyItems) {
+            const categories = await categorizeForUser(
+                request.auth.uid,
+                legacyItems,
+                apiKey
+            );
+            return { content: JSON.stringify(categories) };
         }
 
-        if (!response.ok) {
-            const body = await response.text().catch(() => '');
-            console.error(`openAIChat: OpenAI API ${response.status} — ${body}`);
-            throw new HttpsError('internal', `AI service error (${response.status}).`);
-        }
-
-        const json = await response.json();
-        const content = json?.choices?.[0]?.message?.content;
-        if (typeof content !== 'string') {
-            throw new HttpsError('internal', 'Unexpected AI response.');
-        }
-
+        const content = await requestOpenAICompletion(apiKey, {
+            model: chosenModel,
+            messages: sanitizedMessages,
+            temperature: chosenTemperature,
+            maxTokens: chosenMaxTokens,
+        });
         return { content };
+    }
+);
+
+// One chat completion. Throws HttpsError on any failure.
+async function requestOpenAICompletion(apiKey, { model, messages, temperature, maxTokens }) {
+    let response;
+    try {
+        response = await fetch('https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${apiKey}`,
+            },
+            body: JSON.stringify({
+                model,
+                messages,
+                temperature,
+                max_tokens: maxTokens,
+            }),
+        });
+    } catch (err) {
+        console.error('openAIChat: fetch failed', err);
+        throw new HttpsError('unavailable', 'AI request failed.');
+    }
+
+    if (!response.ok) {
+        const body = await response.text().catch(() => '');
+        console.error(`openAIChat: OpenAI API ${response.status} — ${body}`);
+        throw new HttpsError('internal', `AI service error (${response.status}).`);
+    }
+
+    const json = await response.json();
+    const content = json?.choices?.[0]?.message?.content;
+    if (typeof content !== 'string') {
+        throw new HttpsError('internal', 'Unexpected AI response.');
+    }
+    return content;
+}
+
+// Models often wrap JSON replies in a markdown code fence despite being told
+// not to. Strip it so the payload parses.
+function stripCodeFences(content) {
+    let cleaned = content.trim();
+    if (!cleaned.startsWith('```')) {
+        return cleaned;
+    }
+    const firstNewline = cleaned.indexOf('\n');
+    if (firstNewline >= 0) {
+        cleaned = cleaned.slice(firstNewline + 1);
+    }
+    if (cleaned.endsWith('```')) {
+        cleaned = cleaned.slice(0, -3);
+    }
+    return cleaned.trim();
+}
+
+// The item titles of an older build's categorize request, or null.
+function legacyCategorizeItems(messages) {
+    if (
+        messages.length !== 2 ||
+        messages[0].role !== 'system' ||
+        !messages[0].content.startsWith(categoryMemory.CATEGORIZE_PROMPT_PREFIX) ||
+        messages[1].role !== 'user'
+    ) {
+        return null;
+    }
+    try {
+        return categoryMemory.sanitizeTitles(JSON.parse(messages[1].content));
+    } catch {
+        return null;
+    }
+}
+
+async function categorizeForUser(uid, titles, apiKey) {
+    const askModel = async (batch) => {
+        const content = await requestOpenAICompletion(apiKey, {
+            model: 'gpt-4o-mini',
+            messages: [
+                { role: 'system', content: categoryMemory.CATEGORIZE_PROMPT },
+                { role: 'user', content: JSON.stringify(batch) },
+            ],
+            temperature: 0,
+            maxTokens: Math.min(OPENAI_MAX_OUTPUT_TOKENS, 100 + 25 * batch.length),
+        });
+        const parsed = JSON.parse(stripCodeFences(content));
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+            throw new Error('Categorization reply was not a JSON object.');
+        }
+        return parsed;
+    };
+    try {
+        return await categoryMemory.categorizeWithMemory({ db, uid, titles, askModel });
+    } catch (err) {
+        console.error('categorizeForUser failed', err);
+        throw new HttpsError('unavailable', 'Categorization failed.');
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 10b. Smart Category with shared memory (see categoryMemory.js)
+//
+// Callable from the app via:
+//   httpsCallable("categorizeItems")({ items: ["Milk", "Paper towels"] })
+// Returns: { categories: { "Milk": "Dairy", "Paper towels": "Household" } }
+// keyed exactly by the titles sent. "Uncategorized" when nothing fits; a title
+// is missing only when the AI request for it failed (worth retrying later).
+// ---------------------------------------------------------------------------
+exports.categorizeItems = onCall(
+    { secrets: [OPENAI_API_KEY] },
+    async (request) => {
+        if (!request.auth) {
+            throw new HttpsError(
+                'unauthenticated',
+                'You must be signed in to use this feature.'
+            );
+        }
+        const titles = categoryMemory.sanitizeTitles(request.data?.items);
+        if (!titles) {
+            throw new HttpsError(
+                'invalid-argument',
+                `items must be 1–${categoryMemory.MAX_ITEMS} strings.`
+            );
+        }
+        const apiKey = OPENAI_API_KEY.value();
+        if (!apiKey) {
+            throw new HttpsError(
+                'failed-precondition',
+                'OpenAI key is not configured on the server.'
+            );
+        }
+        const categories = await categorizeForUser(request.auth.uid, titles, apiKey);
+        return { categories };
     }
 );
 

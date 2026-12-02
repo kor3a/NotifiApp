@@ -23,18 +23,9 @@ const EXTRACT_PROMPT =
   'Do not include quantities or preparation notes. ' +
   'Return ONLY the JSON array, no other text.';
 
-const CATEGORIZE_PROMPT =
-  'You categorize shopping/reminder items into store aisle categories. ' +
-  'Given a JSON array of item names, return a JSON object mapping each item to exactly one category. ' +
-  'Use these categories when they fit: Produce, Dairy, Meat & Seafood, Bakery, Beverages, ' +
-  'Snacks, Frozen, Canned Goods, Condiments & Sauces, Grains & Pasta, Household, ' +
-  'Personal Care, Baby, Pet, Health, Electronics, Clothing, ' +
-  'Office & Stationery, Furniture, Hardware & Tools, Home & Kitchen, ' +
-  'Toys & Games, Sports & Outdoors, Automotive, Garden & Outdoor, Books & Media, Craft & Hobby. ' +
-  'These items are not limited to groceries — categorize everyday non-food items too ' +
-  '(e.g. "pencil" and "paper" are Office & Stationery, "desk" is Furniture, "screwdriver" is Hardware & Tools). ' +
-  'Only map an item to "Uncategorized" as a last resort when it genuinely fits none of the categories above. ' +
-  'Return ONLY the JSON object, no other text.';
+// The categorize prompt and category list live in functions/categoryMemory.js.
+// The server caps one request at 60 items.
+const CATEGORIZE_BATCH_SIZE = 50;
 
 async function chat(
   messages: ChatMessage[],
@@ -101,24 +92,36 @@ export const openAIService = {
     return parsed.filter((i): i is string => typeof i === 'string');
   },
 
-  // Maps each item title to an aisle category; "Uncategorized" when the model
-  // could not place it.
+  // Maps each item title to an aisle category; "Uncategorized" when nothing
+  // fits. The `categorizeItems` Cloud Function answers from a category memory
+  // shared by all users and only asks OpenAI about items it hasn't seen, so
+  // common items cost no AI call. Keys are exactly the titles sent; a title is
+  // missing only when its AI request failed.
   async categorizeItems(items: string[]): Promise<Record<string, string>> {
     if (items.length === 0) {
       return {};
     }
-    const content = await chat(
-      [
-        {role: 'system', content: CATEGORIZE_PROMPT},
-        {role: 'user', content: JSON.stringify(items)},
-      ],
-      0,
-      512,
-    );
-    const parsed = JSON.parse(stripCodeFences(content));
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      throw new Error('Invalid response from OpenAI');
+    const mapping: Record<string, string> = {};
+    for (let i = 0; i < items.length; i += CATEGORIZE_BATCH_SIZE) {
+      let data: any;
+      try {
+        const result = await functions().httpsCallable('categorizeItems')({
+          items: items.slice(i, i + CATEGORIZE_BATCH_SIZE),
+        });
+        data = result.data;
+      } catch {
+        throw new Error('Network error occurred');
+      }
+      const categories = data?.categories;
+      if (!categories || typeof categories !== 'object' || Array.isArray(categories)) {
+        throw new Error('Invalid response from OpenAI');
+      }
+      for (const [title, category] of Object.entries(categories)) {
+        if (typeof category === 'string') {
+          mapping[title] = category;
+        }
+      }
     }
-    return parsed;
+    return mapping;
   },
 };
