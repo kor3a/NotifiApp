@@ -1,7 +1,16 @@
 {
-  "functions": {
-    "source": "functions"
-  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default"
+    },
+    {
+      "source": "mcp",
+      "codebase": "mcp",
+      "ignore": ["node_modules", "src", "test", "scripts", "*.log"],
+      "predeploy": ["npm --prefix mcp run build"]
+    }
+  ],
   "firestore": {
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"

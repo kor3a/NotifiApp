@@ -315,6 +315,32 @@ service cloud.firestore {
     }
 
     // ============================================================
+    // MCP Access Tokens (AI assistant connector, see mcp/)
+    // ============================================================
+    match /mcp_tokens/{tokenHash} {
+      // Read and written only by the mcp Cloud Function and its token script,
+      // both through the Admin SDK. A client that could write here could mint
+      // itself a token for any account.
+      allow read, write: if false;
+    }
+
+    // The mcp function's OAuth server: registered AI apps, sign-ins in
+    // progress, one-time codes, and access/refresh tokens. Admin SDK only, for
+    // the same reason as mcp_tokens.
+    match /mcp_oauth_clients/{clientId} {
+      allow read, write: if false;
+    }
+    match /mcp_oauth_requests/{requestHash} {
+      allow read, write: if false;
+    }
+    match /mcp_oauth_codes/{codeHash} {
+      allow read, write: if false;
+    }
+    match /mcp_oauth_tokens/{tokenHash} {
+      allow read, write: if false;
+    }
+
+    // ============================================================
     // Shared Store Groups
     // ============================================================
     match /shared_store_groups/{groupId} {
