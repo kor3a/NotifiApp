@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "allim": {
+      "type": "http",
+      "url": "https://mcp-tcn5kjzjdq-uc.a.run.app/mcp"
+    }
+  }
+}

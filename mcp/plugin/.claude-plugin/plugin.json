@@ -1,0 +1,13 @@
+{
+  "name": "allim",
+  "version": "0.1.0",
+  "description": "Manage your Allim shopping lists from Claude: add items to the right store, turn meal plans and recipes into lists, and check off what you bought. Changes show up in the Allim app right away.",
+  "author": {
+    "name": "Allim",
+    "url": "https://nearbuyallim.com"
+  },
+  "homepage": "https://nearbuyallim.com",
+  "privacyPolicyUrl": "https://github.com/kor3a/allim-privacy-policy",
+  "icon": ".claude-plugin/icon.png",
+  "keywords": ["shopping", "grocery", "lists", "reminders", "recipes"]
+}
