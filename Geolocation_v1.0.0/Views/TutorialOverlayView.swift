@@ -2,11 +2,12 @@
 //  TutorialOverlayView.swift
 //  Geolocation_v1.0.0
 //
-//  The new-user tutorial: a full-screen, playable story. Instead of dimming
-//  the live app and pointing at its buttons, each chapter stages a small
-//  working demo of one idea (see TutorialScenes.swift) and asks the user to
-//  try it — tap the +, drag themselves to a store, hold an item. Nothing is
-//  gated: Next always works, it just asks louder once the demo is played.
+//  The new-user tutorial: a full-screen story. Instead of dimming the live app
+//  and pointing at its buttons, each chapter plays a short looping film of one
+//  idea (see TutorialScenes.swift) — a pointer adding a store, items sorting
+//  themselves, a walk into a store's alert ring. The user only watches; the
+//  demos ignore touches. Nothing is gated: Next always works, it just asks
+//  louder once the chapter's film has played through once.
 //
 
 import SwiftUI
@@ -99,7 +100,7 @@ struct TutorialOverlayView: View {
                     tutorial.skip()
                 } label: {
                     Text("Skip")
-                        .font(OrganicPalette.title(15, weight: .semibold))
+                        .font(TutorialType.text(15, weight: .semibold))
                         .foregroundColor(OrganicPalette.inkSoft(colorScheme))
                         .padding(.vertical, 10)
                         .padding(.leading, 6)
@@ -136,28 +137,28 @@ struct TutorialOverlayView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
                 Text(String(format: "%02d", step.chapterNumber ?? 0))
-                    .font(OrganicPalette.title(13, weight: .black))
+                    .font(TutorialType.headline(13, weight: .black))
                     .foregroundColor(OrganicPalette.onTerracotta(colorScheme))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
                     .background(Capsule().fill(OrganicPalette.terracotta(colorScheme)))
 
                 Text(step.eyebrow.uppercased())
-                    .font(OrganicPalette.title(13))
-                    .tracking(1.2)
+                    .font(TutorialType.text(13, weight: .bold))
+                    .tracking(1.4)
                     .foregroundColor(OrganicPalette.terracotta(colorScheme))
             }
             .padding(.top, 10)
 
             Text(step.title)
-                .font(OrganicPalette.display(30))
+                .font(TutorialType.headline(30))
                 .foregroundColor(OrganicPalette.ink(colorScheme))
                 .lineSpacing(2)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 12)
 
             Text(step.description)
-                .font(OrganicPalette.body(16))
+                .font(TutorialType.text(16))
                 .foregroundColor(OrganicPalette.inkSoft(colorScheme))
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
@@ -172,9 +173,11 @@ struct TutorialOverlayView: View {
         }
     }
 
-    /// The card the chapter's demo plays on.
+    /// The card the chapter's demo plays on. The demo is a film, not a
+    /// control, so touches pass it by.
     private var stage: some View {
         scene
+            .allowsHitTesting(false)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(OrganicPalette.surface(colorScheme))
             .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
@@ -187,10 +190,13 @@ struct TutorialOverlayView: View {
 
     @ViewBuilder
     private var scene: some View {
-        let finished = { tutorial.markDone(step) }
+        // Capture the chapter now: a film can finish its loop just as the
+        // page turns, and must not mark the next chapter as watched.
+        let chapter = step
+        let finished = { tutorial.markDone(chapter) }
         switch step {
         case .addStore:
-            TutorialAddStoreScene(startsDone: isDone, onDone: finished)
+            TutorialAddStoreScene(onDone: finished)
         case .smartSort:
             TutorialSmartSortScene(onDone: finished)
         case .nearby:
@@ -204,28 +210,21 @@ struct TutorialOverlayView: View {
         }
     }
 
-    /// The instruction under the stage, which turns into a small "done" note
-    /// the moment the user has played the demo.
+    /// The caption under the stage: how to do in the app what the film is
+    /// showing.
     private var hintChip: some View {
         HStack(spacing: 8) {
-            Image(systemName: isDone ? "checkmark.circle.fill" : step.hintIcon)
+            Image(systemName: "play.circle.fill")
                 .font(.system(size: 14, weight: .semibold))
-            Text(isDone ? step.doneNote : step.hint)
-                .font(OrganicPalette.title(14, weight: .semibold))
+            Text(step.hint)
+                .font(TutorialType.text(14, weight: .semibold))
         }
-        .foregroundColor(
-            isDone ? OrganicPalette.sageInk(colorScheme) : OrganicPalette.inkOnBlush(colorScheme)
-        )
+        .foregroundColor(OrganicPalette.inkOnBlush(colorScheme))
         .padding(.horizontal, 14)
         .padding(.vertical, 9)
-        .background(
-            Capsule().fill(
-                isDone ? OrganicPalette.sage(colorScheme) : OrganicPalette.blush(colorScheme)
-            )
-        )
-        .id(isDone)
-        .transition(.scale(scale: 0.85).combined(with: .opacity))
+        .background(Capsule().fill(OrganicPalette.blush(colorScheme)))
         .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Footer
@@ -248,8 +247,8 @@ struct TutorialOverlayView: View {
                 }
                 .accessibilityLabel("Back")
 
-                // Quiet until the demo has been played, then filled: the
-                // button never blocks, it just changes how hard it asks.
+                // Quiet until the film has played through once, then filled:
+                // the button never blocks, it just changes how hard it asks.
                 pill(title: "Next", systemImage: "arrow.right", prominent: isDone) {
                     tutorial.advance()
                 }
@@ -266,7 +265,7 @@ struct TutorialOverlayView: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 Text(title)
-                    .font(OrganicPalette.title(17))
+                    .font(TutorialType.text(17, weight: .bold))
                 if let systemImage {
                     Image(systemName: systemImage)
                         .font(.system(size: 15, weight: .bold))
@@ -307,12 +306,12 @@ private struct TutorialIntroPage: View {
             Spacer(minLength: 0)
 
             Text(TutorialStep.intro.eyebrow.uppercased())
-                .font(OrganicPalette.title(13))
-                .tracking(1.2)
+                .font(TutorialType.text(13, weight: .bold))
+                .tracking(1.4)
                 .foregroundColor(OrganicPalette.terracotta(colorScheme))
 
             Text(TutorialStep.intro.title)
-                .font(OrganicPalette.display(40))
+                .font(TutorialType.headline(40))
                 .foregroundColor(OrganicPalette.ink(colorScheme))
                 .lineSpacing(2)
                 .minimumScaleFactor(0.8)
@@ -320,7 +319,7 @@ private struct TutorialIntroPage: View {
                 .padding(.top, 12)
 
             Text(TutorialStep.intro.description)
-                .font(OrganicPalette.body(17))
+                .font(TutorialType.text(17))
                 .foregroundColor(OrganicPalette.inkSoft(colorScheme))
                 .lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
@@ -425,12 +424,12 @@ private struct TutorialFinalePage: View {
                 .opacity(appeared ? 1 : 0)
 
             Text(TutorialStep.finale.title)
-                .font(OrganicPalette.display(38))
+                .font(TutorialType.headline(38))
                 .foregroundColor(OrganicPalette.ink(colorScheme))
                 .padding(.top, 18)
 
             Text(TutorialStep.finale.description)
-                .font(OrganicPalette.body(16))
+                .font(TutorialType.text(16))
                 .foregroundColor(OrganicPalette.inkSoft(colorScheme))
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
@@ -447,10 +446,10 @@ private struct TutorialFinalePage: View {
 
                         VStack(alignment: .leading, spacing: 2) {
                             Text(place.id)
-                                .font(OrganicPalette.title(16))
+                                .font(TutorialType.headline(17, weight: .semibold))
                                 .foregroundColor(OrganicPalette.ink(colorScheme))
                             Text(place.detail)
-                                .font(OrganicPalette.body(13))
+                                .font(TutorialType.text(13))
                                 .foregroundColor(OrganicPalette.inkSoft(colorScheme))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
