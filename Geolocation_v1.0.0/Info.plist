@@ -115,6 +115,14 @@
 		<string>Commissioner-Bold.ttf</string>
 		<string>Commissioner-ExtraBold.ttf</string>
 		<string>Commissioner-Black.ttf</string>
+		<string>Besley-SemiBold.ttf</string>
+		<string>Besley-Bold.ttf</string>
+		<string>Besley-ExtraBold.ttf</string>
+		<string>Besley-Black.ttf</string>
+		<string>AtkinsonHyperlegibleNext-Regular.ttf</string>
+		<string>AtkinsonHyperlegibleNext-Medium.ttf</string>
+		<string>AtkinsonHyperlegibleNext-SemiBold.ttf</string>
+		<string>AtkinsonHyperlegibleNext-Bold.ttf</string>
 	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>

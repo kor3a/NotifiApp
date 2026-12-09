@@ -11,9 +11,9 @@ import FirebaseAuth
 
 // MARK: - Tutorial Step
 
-/// The tutorial is a short playable story rather than a tour of the live UI:
-/// an opening page, five hands-on chapters the user actually taps, drags and
-/// holds their way through, and a closing cheat sheet.
+/// The tutorial is a short story rather than a tour of the live UI: an opening
+/// page, five chapters that each play a looping film of one idea, and a
+/// closing cheat sheet.
 enum TutorialStep: Int, CaseIterable {
     case intro = 0
     case addStore
@@ -23,7 +23,7 @@ enum TutorialStep: Int, CaseIterable {
     case share
     case finale
 
-    /// The hands-on chapters, in order. These are what the progress bar counts.
+    /// The chapters, in order. These are what the progress bar counts.
     static let chapters: [TutorialStep] = [.addStore, .smartSort, .nearby, .shortcuts, .share]
 
     var isChapter: Bool { Self.chapters.contains(self) }
@@ -61,7 +61,7 @@ enum TutorialStep: Int, CaseIterable {
     var description: String {
         switch self {
         case .intro:
-            return "Take the one-minute tour. Nothing to read through — you'll try each thing yourself."
+            return "Take the one-minute tour. Nothing to read through — sit back and watch each idea play out."
         case .addStore:
             return "Every list in Allim belongs to a place you shop. The + button adds one."
         case .smartSort:
@@ -69,7 +69,7 @@ enum TutorialStep: Int, CaseIterable {
         case .nearby:
             return "When you come near a saved store, Allim sends your list for it — before you drive past."
         case .shortcuts:
-            return "Touch and hold an item to mark it out of stock, move it, or add a photo. The ⓘ button holds the list's settings."
+            return "Touch and hold an item to mark it out of stock, move it, or add a photo. The gear button holds the list's settings."
         case .share:
             return "Share a store with friends, and keep Family at the front of the line. They see changes as you make them."
         case .finale:
@@ -77,34 +77,15 @@ enum TutorialStep: Int, CaseIterable {
         }
     }
 
-    /// What the user is asked to do in the chapter's demo.
+    /// The caption under the chapter's film: how to do in the app what the
+    /// film is showing.
     var hint: String {
         switch self {
-        case .addStore: return "Tap the + button"
-        case .smartSort: return "Tap a few items to add them"
-        case .nearby: return "Drag yourself to the store"
-        case .shortcuts: return "Touch and hold an item, or tap ⓘ"
-        case .share: return "Tap someone to share the list"
-        case .intro, .finale: return ""
-        }
-    }
-
-    var hintIcon: String {
-        switch self {
-        case .nearby: return "hand.draw.fill"
-        case .shortcuts: return "hand.tap.fill"
-        default: return "hand.point.up.left.fill"
-        }
-    }
-
-    /// What replaces the hint once they have done it.
-    var doneNote: String {
-        switch self {
-        case .addStore: return "That's it — your first store"
-        case .smartSort: return "Sorted, without lifting a finger"
-        case .nearby: return "Right on time"
-        case .shortcuts: return "Found it"
-        case .share: return "Shared — they'll see it live"
+        case .addStore: return "Tap +, then Add Store, then search"
+        case .smartSort: return "Type items in any order"
+        case .nearby: return "The alert arrives as you walk in range"
+        case .shortcuts: return "Touch and hold an item, or tap the gear"
+        case .share: return "Swipe a store left, then tap Share"
         case .intro, .finale: return ""
         }
     }
@@ -117,9 +98,9 @@ final class TutorialManager: ObservableObject {
 
     @Published var isActive: Bool = false
     @Published var currentStep: TutorialStep = .intro
-    /// Chapters whose demo the user has played through. Drives the hint under
-    /// the demo and how loudly the Next button asks to be pressed; it never
-    /// gates anything — every chapter can be passed without playing it.
+    /// Chapters whose film has played through once. Drives how loudly the
+    /// Next button asks to be pressed; it never gates anything — every chapter
+    /// can be passed before its film ends.
     @Published private(set) var completedSteps: Set<TutorialStep> = []
     @Published var pendingTabSwitch: Int? = nil
 
@@ -206,7 +187,7 @@ final class TutorialManager: ObservableObject {
         }
     }
 
-    /// Called by a chapter's demo the first time the user completes it.
+    /// Called by a chapter's film when its first loop finishes.
     func markDone(_ step: TutorialStep) {
         guard !completedSteps.contains(step) else { return }
         withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {

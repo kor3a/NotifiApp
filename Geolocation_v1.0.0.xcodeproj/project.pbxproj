@@ -161,6 +161,14 @@
 		FF0200000005AABB00CC0001 /* Commissioner-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000005AABB00CC0001 /* Commissioner-Bold.ttf */; };
 		FF0200000006AABB00CC0001 /* Commissioner-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000006AABB00CC0001 /* Commissioner-ExtraBold.ttf */; };
 		FF0200000007AABB00CC0001 /* Commissioner-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000007AABB00CC0001 /* Commissioner-Black.ttf */; };
+		FF0200000001AABB00CC0002 /* Besley-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000001AABB00CC0002 /* Besley-SemiBold.ttf */; };
+		FF0200000002AABB00CC0002 /* Besley-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000002AABB00CC0002 /* Besley-Bold.ttf */; };
+		FF0200000003AABB00CC0002 /* Besley-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000003AABB00CC0002 /* Besley-ExtraBold.ttf */; };
+		FF0200000004AABB00CC0002 /* Besley-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000004AABB00CC0002 /* Besley-Black.ttf */; };
+		FF0200000005AABB00CC0002 /* AtkinsonHyperlegibleNext-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000005AABB00CC0002 /* AtkinsonHyperlegibleNext-Regular.ttf */; };
+		FF0200000006AABB00CC0002 /* AtkinsonHyperlegibleNext-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000006AABB00CC0002 /* AtkinsonHyperlegibleNext-Medium.ttf */; };
+		FF0200000007AABB00CC0002 /* AtkinsonHyperlegibleNext-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000007AABB00CC0002 /* AtkinsonHyperlegibleNext-SemiBold.ttf */; };
+		FF0200000008AABB00CC0002 /* AtkinsonHyperlegibleNext-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000008AABB00CC0002 /* AtkinsonHyperlegibleNext-Bold.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -393,6 +401,14 @@
 		FF0100000005AABB00CC0001 /* Commissioner-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Commissioner-Bold.ttf"; sourceTree = "<group>"; };
 		FF0100000006AABB00CC0001 /* Commissioner-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Commissioner-ExtraBold.ttf"; sourceTree = "<group>"; };
 		FF0100000007AABB00CC0001 /* Commissioner-Black.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Commissioner-Black.ttf"; sourceTree = "<group>"; };
+		FF0100000001AABB00CC0002 /* Besley-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Besley-SemiBold.ttf"; sourceTree = "<group>"; };
+		FF0100000002AABB00CC0002 /* Besley-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Besley-Bold.ttf"; sourceTree = "<group>"; };
+		FF0100000003AABB00CC0002 /* Besley-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Besley-ExtraBold.ttf"; sourceTree = "<group>"; };
+		FF0100000004AABB00CC0002 /* Besley-Black.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Besley-Black.ttf"; sourceTree = "<group>"; };
+		FF0100000005AABB00CC0002 /* AtkinsonHyperlegibleNext-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegibleNext-Regular.ttf"; sourceTree = "<group>"; };
+		FF0100000006AABB00CC0002 /* AtkinsonHyperlegibleNext-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegibleNext-Medium.ttf"; sourceTree = "<group>"; };
+		FF0100000007AABB00CC0002 /* AtkinsonHyperlegibleNext-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegibleNext-SemiBold.ttf"; sourceTree = "<group>"; };
+		FF0100000008AABB00CC0002 /* AtkinsonHyperlegibleNext-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegibleNext-Bold.ttf"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -752,6 +768,14 @@
 				FF0100000005AABB00CC0001 /* Commissioner-Bold.ttf */,
 				FF0100000006AABB00CC0001 /* Commissioner-ExtraBold.ttf */,
 				FF0100000007AABB00CC0001 /* Commissioner-Black.ttf */,
+				FF0100000001AABB00CC0002 /* Besley-SemiBold.ttf */,
+				FF0100000002AABB00CC0002 /* Besley-Bold.ttf */,
+				FF0100000003AABB00CC0002 /* Besley-ExtraBold.ttf */,
+				FF0100000004AABB00CC0002 /* Besley-Black.ttf */,
+				FF0100000005AABB00CC0002 /* AtkinsonHyperlegibleNext-Regular.ttf */,
+				FF0100000006AABB00CC0002 /* AtkinsonHyperlegibleNext-Medium.ttf */,
+				FF0100000007AABB00CC0002 /* AtkinsonHyperlegibleNext-SemiBold.ttf */,
+				FF0100000008AABB00CC0002 /* AtkinsonHyperlegibleNext-Bold.ttf */,
 			);
 			path = Fonts;
 			sourceTree = "<group>";
@@ -1028,6 +1052,14 @@
 				FF0200000005AABB00CC0001 /* Commissioner-Bold.ttf in Resources */,
 				FF0200000006AABB00CC0001 /* Commissioner-ExtraBold.ttf in Resources */,
 				FF0200000007AABB00CC0001 /* Commissioner-Black.ttf in Resources */,
+				FF0200000001AABB00CC0002 /* Besley-SemiBold.ttf in Resources */,
+				FF0200000002AABB00CC0002 /* Besley-Bold.ttf in Resources */,
+				FF0200000003AABB00CC0002 /* Besley-ExtraBold.ttf in Resources */,
+				FF0200000004AABB00CC0002 /* Besley-Black.ttf in Resources */,
+				FF0200000005AABB00CC0002 /* AtkinsonHyperlegibleNext-Regular.ttf in Resources */,
+				FF0200000006AABB00CC0002 /* AtkinsonHyperlegibleNext-Medium.ttf in Resources */,
+				FF0200000007AABB00CC0002 /* AtkinsonHyperlegibleNext-SemiBold.ttf in Resources */,
+				FF0200000008AABB00CC0002 /* AtkinsonHyperlegibleNext-Bold.ttf in Resources */,
 				01A339A52FE1A86E00207C36 /* AppIntentVocabulary.plist in Resources */,
 				011574932F69FD9700963138 /* GoogleService-Info.plist in Resources */,
 			);
