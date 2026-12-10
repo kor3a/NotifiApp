@@ -11,7 +11,7 @@ export const GOOGLE_PLAY_TERMS_URL = 'https://play.google.com/about/play-terms/'
 
 // iOS PremiumFeature.all, with Ionicons standing in for the SF Symbols:
 // infinity -> infinite, fork.knife -> restaurant, sparkles -> sparkles,
-// hand.thumbsup.fill -> thumbs-up.
+// The iOS list's Ad-Free Experience is left out: the Android app shows no ads.
 export const PREMIUM_FEATURES: {icon: IconName; title: string; description: string}[] = [
   {
     icon: 'infinite',
@@ -27,11 +27,6 @@ export const PREMIUM_FEATURES: {icon: IconName; title: string; description: stri
     icon: 'sparkles',
     title: 'Smart Category',
     description: 'AI auto-categorizes every item you add to your shopping list',
-  },
-  {
-    icon: 'thumbs-up',
-    title: 'Ad-Free Experience',
-    description: 'Enjoy the app without any banner advertisements',
   },
 ];
 

@@ -20,6 +20,7 @@ import {
   ShareScene,
   ShortcutsScene,
   SmartSortScene,
+  TutorialType,
   tutorialPalette,
 } from './TutorialScenes';
 import {
@@ -34,11 +35,12 @@ type IconName = React.ComponentProps<typeof Icon>['name'];
 type Palette = ReturnType<typeof tutorialPalette>;
 
 /**
- * The new-user tutorial: a full-screen, playable story. Instead of dimming the
- * live app and pointing at its buttons, each chapter stages a small working
- * demo of one idea (see TutorialScenes) and asks the user to try it — tap the
- * +, drag themselves to a store, hold an item. Nothing is gated: Next always
- * works, it just asks louder once the demo is played. Port of the iOS
+ * The new-user tutorial: a full-screen story. Instead of dimming the live app
+ * and pointing at its buttons, each chapter plays a short looping film of one
+ * idea (see TutorialScenes) — a pointer adding a store, items sorting
+ * themselves, a walk into a store's alert ring. The user only watches; the
+ * demos ignore touches. Nothing is gated: Next always works, it just asks
+ * louder once the chapter's film has played through once. Port of the iOS
  * TutorialOverlayView.
  */
 export default function TutorialOverlay() {
@@ -126,24 +128,18 @@ export default function TutorialOverlay() {
               <Text style={[styles.title, {color: p.ink}]}>{step.title}</Text>
               <Text style={[styles.description, {color: p.inkSoft}]}>{step.description}</Text>
 
-              {/* The card the chapter's demo plays on. */}
-              <View style={[styles.stage, {backgroundColor: p.surface, borderColor: p.outline}]}>
-                <Scene step={step} startsDone={isDone} />
+              {/* The card the chapter's demo plays on. The demo is a film,
+                  not a control, so touches pass it by. */}
+              <View
+                pointerEvents="none"
+                style={[styles.stage, {backgroundColor: p.surface, borderColor: p.outline}]}>
+                <Scene step={step} />
               </View>
 
-              {/* The instruction, which turns into a "done" note once the
-                  demo has been played. */}
-              <View
-                key={String(isDone)}
-                style={[styles.hint, {backgroundColor: isDone ? p.sage : p.blush}]}>
-                <Icon
-                  name={isDone ? 'checkmark-circle' : 'hand-left'}
-                  size={15}
-                  color={isDone ? p.sageInk : p.inkOnBlush}
-                />
-                <Text style={[styles.hintText, {color: isDone ? p.sageInk : p.inkOnBlush}]}>
-                  {isDone ? step.doneNote : step.hint}
-                </Text>
+              {/* The caption: how to do in the app what the film shows. */}
+              <View style={[styles.hint, {backgroundColor: p.blush}]} accessible>
+                <Icon name="play-circle" size={15} color={p.inkOnBlush} />
+                <Text style={[styles.hintText, {color: p.inkOnBlush}]}>{step.hint}</Text>
               </View>
             </View>
           )}
@@ -159,8 +155,8 @@ export default function TutorialOverlay() {
               <Icon name="chevron-back" size={22} color={p.accent} />
             </TouchableOpacity>
           )}
-          {/* Quiet until the demo has been played, then filled: the button
-              never blocks, it just changes how hard it asks. */}
+          {/* Quiet until the film has played through once, then filled: the
+              button never blocks, it just changes how hard it asks. */}
           <Pill
             p={p}
             title={isIntro ? 'Take the tour' : isFinale ? 'Start shopping' : 'Next'}
@@ -174,11 +170,14 @@ export default function TutorialOverlay() {
   );
 }
 
-function Scene({step, startsDone}: {step: TutorialStep; startsDone: boolean}) {
-  const onDone = () => tutorial.markDone(step.id);
+function Scene({step}: {step: TutorialStep}) {
+  // Capture the chapter now: a film can finish its loop just as the page
+  // turns, and must not mark the next chapter as watched.
+  const chapter = step.id;
+  const onDone = () => tutorial.markDone(chapter);
   switch (step.id) {
     case 'addStore':
-      return <AddStoreScene onDone={onDone} startsDone={startsDone} />;
+      return <AddStoreScene onDone={onDone} />;
     case 'smartSort':
       return <SmartSortScene onDone={onDone} />;
     case 'nearby':
@@ -396,8 +395,7 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   skip: {
-    fontSize: 15,
-    fontWeight: '600',
+    ...TutorialType.text(15, '600'),
   },
   eyebrowRow: {
     flexDirection: 'row',
@@ -407,26 +405,23 @@ const styles = StyleSheet.create({
   },
   chapterNumber: {
     color: Colors.white,
-    fontSize: 13,
-    fontWeight: '900',
+    ...TutorialType.headline(13, '900'),
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 10,
     overflow: 'hidden',
   },
   eyebrow: {
-    fontSize: 13,
-    fontWeight: '700',
-    letterSpacing: 1.2,
+    ...TutorialType.text(13, '700'),
+    letterSpacing: 1.4,
   },
   title: {
-    fontSize: 30,
+    ...TutorialType.headline(30),
     lineHeight: 36,
-    fontWeight: '800',
     marginTop: 12,
   },
   description: {
-    fontSize: 16,
+    ...TutorialType.text(16),
     lineHeight: 23,
     marginTop: 8,
   },
@@ -449,8 +444,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   hintText: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...TutorialType.text(14, '600'),
   },
   footer: {
     flexDirection: 'row',
@@ -474,8 +468,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   pillText: {
-    fontSize: 17,
-    fontWeight: '700',
+    ...TutorialType.text(17, '700'),
   },
   heroWrap: {
     flex: 1,
@@ -505,13 +498,12 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   introTitle: {
-    fontSize: 40,
+    ...TutorialType.headline(40),
     lineHeight: 46,
-    fontWeight: '800',
     marginTop: 12,
   },
   introDescription: {
-    fontSize: 17,
+    ...TutorialType.text(17),
     lineHeight: 25,
     marginTop: 12,
     marginBottom: 28,
@@ -550,11 +542,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   placeName: {
-    fontSize: 16,
-    fontWeight: '700',
+    ...TutorialType.headline(17, '600'),
   },
   placeDetail: {
-    fontSize: 13,
+    ...TutorialType.text(13),
     lineHeight: 18,
   },
 });

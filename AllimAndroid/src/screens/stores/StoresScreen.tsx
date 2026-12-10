@@ -22,6 +22,10 @@ import Icon from '../../components/AppIcon';
 
 import SurfaceBackground from '../../components/SurfaceBackground';
 import ProfileAvatar from '../../components/ProfileAvatar';
+import SantaHatText from '../../components/holiday/SantaHatText';
+import SnowCap from '../../components/holiday/SnowCap';
+import SnowmanAvatar from '../../components/holiday/SnowmanAvatar';
+import {isHolidaySeason} from '../../theme/holiday';
 import StoreLogo from '../../components/StoreLogo';
 import AddStoreSheet from './AddStoreSheet';
 import ShareStoreSheet from './ShareStoreSheet';
@@ -40,7 +44,6 @@ import {
   sheetBackground,
 } from '../../theme/AppTheme';
 import {useSession} from '../../context/SessionContext';
-import AdBanner from '../../components/AdBanner';
 import {storeService} from '../../services/storeService';
 import {
   canAddStore,
@@ -606,6 +609,9 @@ export default function StoresScreen() {
             />
           </TouchableOpacity>
         </Swipeable>
+        {/* Holiday snow settling on the card's top edge, which sits below
+            the card's top margin and on its border. */}
+        <SnowCap id={item.id} edge={5} />
       </ReorderableRow>
     );
   }
@@ -657,24 +663,33 @@ export default function StoresScreen() {
           <Text style={[styles.greetingHi, {color: textSecondary(scheme)}]}>
             Hi,
           </Text>
-          <Text
+          {/* Over the holidays the name's first letter wears a Santa hat. */}
+          <SantaHatText
             style={[styles.greetingName, {color: textPrimary(scheme)}]}
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.6}>
             {currentUser?.name ?? 'there'}
-          </Text>
+          </SantaHatText>
         </View>
 
         <View>
           <TouchableOpacity
             onPress={() => navigation.navigate('Profile')}
             accessibilityLabel="Profile">
-            <ProfileAvatar
-              url={currentUser?.profilePictureURL}
-              name={currentUser?.name}
-              size={44}
-            />
+            {isHolidaySeason() ? (
+              // A little snowman stands in for the profile picture over the
+              // holidays, as on iOS — on his own, with no circle behind him.
+              <View style={styles.snowmanButton}>
+                <SnowmanAvatar size={38} />
+              </View>
+            ) : (
+              <ProfileAvatar
+                url={currentUser?.profilePictureURL}
+                name={currentUser?.name}
+                size={44}
+              />
+            )}
           </TouchableOpacity>
         </View>
 
@@ -839,8 +854,6 @@ export default function StoresScreen() {
         )}
         </View>
 
-        {/* Banner above the tab bar for accounts without Premium, as on iOS. */}
-        <AdBanner />
       </SafeAreaView>
 
       {/* Add Store Sheet */}
@@ -1060,6 +1073,12 @@ const styles = StyleSheet.create({
   },
   greeting: {
     flex: 1,
+  },
+  snowmanButton: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   greetingHi: {
     fontSize: 15,

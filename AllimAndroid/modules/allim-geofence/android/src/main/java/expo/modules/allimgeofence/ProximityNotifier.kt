@@ -46,42 +46,65 @@ object ProximityNotifier {
 
   private val inFlight = HashSet<String>()
 
-  /** Blocking: call from a background thread. */
-  fun handleArrival(context: Context, storeKey: String) {
+  /**
+   * Blocking: call from a background thread. Returns one of the OUTCOME_
+   * values, which only the Debug tab reads — the geofence receiver ignores it.
+   * [ignoreCooldown] is for the Debug tab too: a real arrival always honours it.
+   */
+  fun handleArrival(context: Context, storeKey: String, ignoreCooldown: Boolean = false): String {
     val store = GeofenceStore.stores(context)[storeKey]
     if (store == null) {
       Log.d(TAG, "Entered a fence for '$storeKey', which is no longer monitored")
-      return
+      return OUTCOME_NOT_MONITORED
     }
 
     val sinceLast = System.currentTimeMillis() - GeofenceStore.lastNotified(context, storeKey)
-    if (sinceLast in 0 until COOLDOWN_MILLIS) {
+    if (!ignoreCooldown && sinceLast in 0 until COOLDOWN_MILLIS) {
       Log.d(TAG, "In cooldown for '${store.name}' (notified ${sinceLast / 60000} min ago)")
-      return
+      return OUTCOME_COOLDOWN
     }
-    if (store.reminderStoreIds.isEmpty()) return
+    if (store.reminderStoreIds.isEmpty()) return OUTCOME_NO_REMINDERS
 
     // Overlapping fences for the same store (two branches close together)
     // mustn't double up. The cooldown is only stamped once something is sent,
     // so a failed check never silences the store for an hour.
     synchronized(inFlight) {
-      if (!inFlight.add(storeKey)) return
+      if (!inFlight.add(storeKey)) return OUTCOME_IN_FLIGHT
     }
     try {
-      val count = liveReminderCount(store) ?: return
+      val count = liveReminderCount(store) ?: return OUTCOME_SIGNED_OUT
       if (count <= 0) {
         Log.d(TAG, "No reminders waiting at '${store.name}' — skipping")
-        return
+        return OUTCOME_NO_REMINDERS
       }
       if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) {
         Log.d(TAG, "Notifications are off — not notifying for '${store.name}'")
-        return
+        return OUTCOME_NOTIFICATIONS_OFF
       }
       GeofenceStore.markNotified(context, storeKey, System.currentTimeMillis())
       post(context, store, count)
+      return "$OUTCOME_NOTIFIED:$count"
     } finally {
       synchronized(inFlight) { inFlight.remove(storeKey) }
     }
+  }
+
+  const val OUTCOME_NOTIFIED = "notified"
+  const val OUTCOME_NOT_MONITORED = "notMonitored"
+  const val OUTCOME_COOLDOWN = "cooldown"
+  const val OUTCOME_NO_REMINDERS = "noReminders"
+  const val OUTCOME_IN_FLIGHT = "inFlight"
+  const val OUTCOME_SIGNED_OUT = "signedOut"
+  const val OUTCOME_NOTIFICATIONS_OFF = "notificationsOff"
+
+  /**
+   * Debug tab: the arrival notification exactly as a real one looks, for a
+   * store name and count typed in, skipping every check. Its own id, so it
+   * never replaces a real store's notification.
+   */
+  fun postTest(context: Context, storeName: String, count: Int) {
+    val name = storeName.trim().ifEmpty { "Test store" }
+    post(context, MonitoredStore("debug:" + name.lowercase(), name, emptyList(), count), count)
   }
 
   /**

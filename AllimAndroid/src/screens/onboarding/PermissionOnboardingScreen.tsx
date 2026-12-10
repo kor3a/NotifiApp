@@ -66,8 +66,11 @@ const PRIMERS: Record<PermissionStep, PrimerContent> = {
   backgroundLocation: {
     icon: 'navigate',
     title: 'Allow Location All the Time',
+    // Google Play's prominent-disclosure rule for background location: say
+    // that location is collected, what for, and that it happens even when the
+    // app is closed or not in use. Keep those three in any rewrite.
     subtitle:
-      'To remind you as you pass a store — even with Allim closed — Android needs location set to "Allow all the time". Choose it on the next screen.',
+      'Allim uses your location to remind you when you pass a store you saved, even when the app is closed or not in use. Android calls this "Allow all the time" — choose it on the next screen.',
     bullets: [
       {
         icon: 'car-outline',
