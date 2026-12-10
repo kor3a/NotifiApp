@@ -115,6 +115,24 @@ object GeofenceStore {
     }
   }
 
+  /** How many store fences are registered now (the refresh fence aside). */
+  fun fenceCount(context: Context): Int {
+    val raw = prefs(context).getString(KEY_FENCES, null) ?: return 0
+    return try {
+      JSONObject(raw).length()
+    } catch (_: Exception) {
+      0
+    }
+  }
+
+  /** Debug tab: let every store notify again straight away. */
+  fun clearCooldowns(context: Context) {
+    val p = prefs(context)
+    val editor = p.edit()
+    p.all.keys.filter { it.startsWith(COOLDOWN_PREFIX) }.forEach { editor.remove(it) }
+    editor.apply()
+  }
+
   fun lastNotified(context: Context, storeKey: String): Long =
     prefs(context).getLong(COOLDOWN_PREFIX + storeKey, 0)
 

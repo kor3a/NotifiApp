@@ -20,7 +20,6 @@ import {launchImageLibrary} from 'react-native-image-picker';
 
 import GradientBackground from '../../components/GradientBackground';
 import ProfileAvatar from '../../components/ProfileAvatar';
-import AdBanner from '../../components/AdBanner';
 import {hasPremiumAccess} from '../../services/subscription';
 import {
   cardBackground,
@@ -224,10 +223,6 @@ export default function ProfileScreen() {
               </Text>
             </View>
           </View>
-
-          {/* The banner under the identity card, as on iOS. It renders
-              nothing for subscribers. */}
-          <AdBanner />
 
           {/* Account */}
           <View style={profileStyles.section}>

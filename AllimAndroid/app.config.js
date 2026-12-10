@@ -30,16 +30,6 @@ const GOOGLE_WEB_CLIENT_ID =
 // Unset, logos come from the catalog only.
 const LOGO_DEV_TOKEN = process.env.LOGO_DEV_TOKEN || '';
 
-// Google AdMob, for the banner non-subscribers see (src/components/AdBanner.tsx),
-// as on iOS. AdMob app and ad-unit IDs are per platform, so the iOS ones in
-// Info.plist / BannerAdView.swift can't be reused here: register an Android app
-// under the same AdMob account and set these, in .env or as EAS env variables.
-// Not secrets — both ship inside the APK. Unset, they fall back to Google's
-// published sample IDs, which only ever serve test ads.
-const ADMOB_ANDROID_APP_ID =
-  process.env.ADMOB_ANDROID_APP_ID || 'ca-app-pub-3940256099942544~3347511713';
-const ADMOB_ANDROID_BANNER_ID =
-  process.env.ADMOB_ANDROID_BANNER_ID || 'ca-app-pub-3940256099942544/6300978111';
 
 module.exports = {
   expo: {
@@ -49,7 +39,7 @@ module.exports = {
     // project belongs to the kor3as-team organization rather than to a personal
     // account — without it, EAS rejects builds from any individual member.
     owner: 'kor3as-team',
-    version: '1.0.0',
+    version: '1.0.2',
     orientation: 'portrait',
     icon: './assets/icon.png',
     userInterfaceStyle: 'automatic',
@@ -93,9 +83,21 @@ module.exports = {
         'android.permission.POST_NOTIFICATIONS',
         'android.permission.VIBRATE',
         'android.permission.RECEIVE_BOOT_COMPLETED',
-        // Reminder photo attachments and profile pictures.
-        'android.permission.CAMERA',
+        // No photo or camera permission: reminder photos and profile pictures
+        // come from react-native-image-picker's launchImageLibrary, which opens
+        // the system photo picker and needs none. Nothing calls launchCamera.
+      ],
+      // Google Play only lets an app hold the photo/video permissions if a
+      // whole-library gallery is its core feature, and rejects the release
+      // otherwise. Blocked so no library's manifest can merge them back in.
+      blockedPermissions: [
         'android.permission.READ_MEDIA_IMAGES',
+        'android.permission.READ_MEDIA_VIDEO',
+        'android.permission.READ_MEDIA_VISUAL_USER_SELECTED',
+        // The app shows no ads and uses no advertising ID (Play's Advertising
+        // ID declaration says so). Blocked so a Google library such as Firebase
+        // can't merge it back in.
+        'com.google.android.gms.permission.AD_ID',
       ],
       config: {
         googleMaps: {apiKey: MAPS_API_KEY},
@@ -120,12 +122,6 @@ module.exports = {
       '@react-native-firebase/app',
       '@react-native-firebase/auth',
       '@react-native-firebase/messaging',
-      // Writes the AdMob app ID into the manifest; the SDK refuses to start
-      // without it.
-      [
-        'react-native-google-mobile-ads',
-        {androidAppId: ADMOB_ANDROID_APP_ID},
-      ],
       [
         'expo-build-properties',
         {
@@ -155,9 +151,22 @@ module.exports = {
       [
         'expo-font',
         {
-          // Only Ionicons is used, so embed that one family instead of
-          // pulling in all 19 via react-native-vector-icons' fonts.gradle.
-          fonts: ['./node_modules/react-native-vector-icons/Fonts/Ionicons.ttf'],
+          // Of the icon fonts only Ionicons is used, so embed that one family
+          // instead of pulling in all 19 via react-native-vector-icons' fonts.gradle.
+          // The tutorial's own type (iOS TutorialType): Besley for headlines,
+          // Atkinson Hyperlegible Next for text. Both SIL OFL; the licenses
+          // sit beside them in assets/fonts.
+          fonts: [
+            './node_modules/react-native-vector-icons/Fonts/Ionicons.ttf',
+            './assets/fonts/Besley-SemiBold.ttf',
+            './assets/fonts/Besley-Bold.ttf',
+            './assets/fonts/Besley-ExtraBold.ttf',
+            './assets/fonts/Besley-Black.ttf',
+            './assets/fonts/AtkinsonHyperlegibleNext-Regular.ttf',
+            './assets/fonts/AtkinsonHyperlegibleNext-Medium.ttf',
+            './assets/fonts/AtkinsonHyperlegibleNext-SemiBold.ttf',
+            './assets/fonts/AtkinsonHyperlegibleNext-Bold.ttf',
+          ],
         },
       ],
       // Adds the google-services Gradle plugin/classpath the sign-in SDK needs.
@@ -175,8 +184,6 @@ module.exports = {
       googleWebClientId: GOOGLE_WEB_CLIENT_ID,
       // Read at runtime by src/services/storeLogoService.ts.
       logoDevToken: LOGO_DEV_TOKEN,
-      // Read at runtime by src/components/AdBanner.tsx.
-      admobBannerId: ADMOB_ANDROID_BANNER_ID,
       eas: {
         // The EAS project this app builds under. `eas init` cannot write this
         // itself because app.config.js is a dynamic config, so it is set here.

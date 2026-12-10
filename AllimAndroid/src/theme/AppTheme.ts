@@ -1,4 +1,5 @@
 import {Platform, StyleSheet, ColorSchemeName} from 'react-native';
+import {isHolidaySeason} from './holiday';
 
 // ─── Palette ──────────────────────────────────────────────────────────────────
 export const Colors = {
@@ -39,6 +40,13 @@ export const Colors = {
 export function backgroundGradient(scheme: ColorSchemeName) {
   if (scheme === 'dark') {
     return [Colors.backgroundTopDark, Colors.backgroundBottomDark];
+  }
+  // Over the holidays light mode trades its pale canvas for a wintry
+  // blue-grey, falling slightly deeper toward the bottom, so white snowfall
+  // and the snow piling on cards can be seen at all (iOS AppTheme). Dark mode
+  // is unchanged: snow already shows against it.
+  if (isHolidaySeason()) {
+    return ['#D3DFEB', '#C3D2E1'];
   }
   return [Colors.backgroundTopLight, Colors.backgroundBottomLight];
 }

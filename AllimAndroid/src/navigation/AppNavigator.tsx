@@ -36,6 +36,7 @@ import AboutScreen from '../screens/profile/AboutScreen';
 import ReportFeedbackScreen from '../screens/profile/ReportFeedbackScreen';
 import SubscriptionScreen from '../screens/profile/SubscriptionScreen';
 import SubscriptionManagementScreen from '../screens/profile/SubscriptionManagementScreen';
+import DebugScreen from '../screens/debug/DebugScreen';
 
 import {Colors} from '../theme/AppTheme';
 
@@ -90,6 +91,8 @@ export type MainTabParamList = {
   Messages: undefined;
   'AI Recipe': undefined;
   Search: undefined;
+  // Dev builds only, as iOS keeps its Debug tab behind #if DEBUG.
+  Debug: undefined;
 };
 
 export type MainStackParamList = {
@@ -198,6 +201,9 @@ function MainTabs() {
             iconName = focused ? 'restaurant' : 'restaurant-outline';
           } else if (route.name === 'Search') {
             iconName = focused ? 'map' : 'map-outline';
+          } else if (route.name === 'Debug') {
+            // iOS uses bell.badge.
+            iconName = focused ? 'notifications' : 'notifications-outline';
           }
           return <Icon name={iconName} size={size} color={color} />;
         },
@@ -214,6 +220,8 @@ function MainTabs() {
       />
       <Tab.Screen name="AI Recipe" component={SmartRecipeScreen} />
       <Tab.Screen name="Search" component={MapNavigator} />
+      {/* __DEV__ is false in release builds, so the Play build never has it. */}
+      {__DEV__ ? <Tab.Screen name="Debug" component={DebugScreen} /> : null}
     </Tab.Navigator>
   );
 }
