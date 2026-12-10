@@ -174,7 +174,7 @@ extension View {
     /// Applied to the screen itself, not to the `TabView` or the
     /// `NavigationStack` around it: each tab and each pushed screen is hosted
     /// separately, and an inset set outside those boundaries never reaches the
-    /// content — which is what left the Stores FAB and the banner ads sitting
+    /// content — which is what left the Stores FAB sitting
     /// under the bar. On the screen it is ordinary SwiftUI layout, so anything
     /// the screen pins to its bottom edge lands above the bar for the same
     /// reason it used to land above the system one.

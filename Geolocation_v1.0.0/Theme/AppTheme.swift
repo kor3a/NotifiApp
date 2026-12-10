@@ -40,7 +40,10 @@ extension Color {
     static func backgroundGradient(for colorScheme: ColorScheme, shade: Double = 0) -> LinearGradient {
         let stops: [Color] = colorScheme == .dark
             ? [Color(hex: 0x121417), Color(hex: 0x171B1F)]
-            : [Color(hex: 0xF8F9FA), Color(hex: 0xEFF1F3)]
+            : HolidaySeason.isActive
+                // The holiday canvas, falling slightly deeper toward the bottom.
+                ? [Color(hex: 0xD3DFEB), Color(hex: 0xC3D2E1)]
+                : [Color(hex: 0xF8F9FA), Color(hex: 0xEFF1F3)]
 
         return LinearGradient(
             colors: stops.map { $0.shaded(by: shade) },

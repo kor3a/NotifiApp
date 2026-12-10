@@ -9,7 +9,6 @@ import SwiftUI
 import FirebaseCore
 import WidgetKit
 import UIKit
-import GoogleMobileAds
 import GoogleSignIn
 
 @main
@@ -34,9 +33,6 @@ struct Geolocation_v1_0_0App: App {
             GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: clientID)
         }
 
-        // Initialize Google Mobile Ads SDK
-        MobileAds.shared.start(completionHandler: nil)
-
         // Initialize LocationMonitoringManager so it's ready to handle background location events
         // This ensures the app can respond to geofence events even when launched in the background
         _ = LocationMonitoringManager.shared
@@ -51,6 +47,9 @@ struct Geolocation_v1_0_0App: App {
     var body: some Scene {
         WindowGroup {
             MainView()
+                // Holiday snowfall, in a window of its own above this one so
+                // it falls over sheets too. Does nothing out of season.
+                .background(SnowfallInstaller().allowsHitTesting(false))
                 .onOpenURL { url in
                     // Let Google Sign-In claim its OAuth callback URL first;
                     // fall through to our own deep links otherwise.

@@ -13,7 +13,6 @@ struct FriendsView: View {
     @StateObject private var viewModel = FriendsViewModel()
     @ObservedObject var messagesViewModel: MessagesViewModel
     @ObservedObject private var sessionManager = UserSessionManager.shared
-    @ObservedObject private var subscriptionManager = SubscriptionManager.shared
     @ObservedObject private var tutorialManager = TutorialManager.shared
     @State private var showAddFriend = false
     @State private var selectedFriendForMessage: Contact?
@@ -41,16 +40,6 @@ struct FriendsView: View {
                     .foregroundColor(OrganicPalette.inkSoft(colorScheme))
             } else {
                 mainContent
-            }
-
-            // Sticky banner ad above tab bar (hidden for subscribers)
-            if !subscriptionManager.isSubscribed {
-                VStack(spacing: 0) {
-                    Spacer()
-                    BannerAdView(adUnitID: kBannerAdUnitID)
-                        .frame(height: 50)
-                        .background(OrganicPalette.canvas(colorScheme))
-                }
             }
         }
         // The screen draws its own oversized display title, so the bar carries
@@ -180,9 +169,6 @@ struct FriendsView: View {
         .listSectionSpacing(20)
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.immediately)
-        .safeAreaInset(edge: .bottom) {
-            Color.clear.frame(height: subscriptionManager.isSubscribed ? 0 : 50)
-        }
     }
 
     /// True when the user has no friends, family or requests at all.

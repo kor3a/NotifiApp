@@ -37,7 +37,7 @@ struct PrivacyPolicyView: View {
 
                     Group {
                         sectionHeader("Privacy Policy")
-                        bodyText("Last Updated: March 2025")
+                        bodyText("Last Updated: December 2026")
                         bodyText("This Privacy Policy describes how Kor3a (\"we\", \"us\", or \"our\") collects, uses, and shares information when you use the Allim application (\"App\"). By using Allim, you agree to the practices described in this policy.")
                     }
 
@@ -89,13 +89,10 @@ struct PrivacyPolicyView: View {
                         subsectionTitle("3.2 OpenAI (Premium Feature)")
                         bodyText("If you use Smart Recipe or Smart Category (Premium features), your text input (recipe requests, item names) is sent to OpenAI's API for processing. OpenAI may retain this data per their usage policies. OpenAI Privacy Policy: https://openai.com/privacy")
 
-                        subsectionTitle("3.3 Google AdMob (Free Users)")
-                        bodyText("Non-subscribed users may see banner advertisements served by Google AdMob, which may collect advertising identifiers and usage data to serve relevant ads. Premium subscribers do not see ads. AdMob Privacy Policy: https://policies.google.com/privacy")
-
-                        subsectionTitle("3.4 Apple App Store")
+                        subsectionTitle("3.3 Apple App Store")
                         bodyText("Subscription payments are processed entirely by Apple. We do not collect or store your payment card details. Apple's Privacy Policy: https://www.apple.com/legal/privacy")
 
-                        subsectionTitle("3.5 Firebase Cloud Messaging (FCM)")
+                        subsectionTitle("3.4 Firebase Cloud Messaging (FCM)")
                         bodyText("We use FCM to deliver push notifications. Your device token is stored to enable notification delivery.")
                     }
 

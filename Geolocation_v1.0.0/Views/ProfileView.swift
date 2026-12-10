@@ -134,11 +134,6 @@ struct ProfileView: View {
             VStack(spacing: 24) {
                 identityCard(user: user)
 
-                if !subscriptionManager.isSubscribed {
-                    BannerAdView(adUnitID: kBannerAdUnitID)
-                        .frame(height: 50)
-                }
-
                 settingsSection
 
                 appSettingsSection

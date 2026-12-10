@@ -360,11 +360,6 @@ struct PremiumFeature: Identifiable {
             icon: "sparkles",
             title: "Smart Category",
             description: "AI auto-categorizes every item you add to your shopping list"
-        ),
-        PremiumFeature(
-            icon: "hand.thumbsup.fill",
-            title: "Ad-Free Experience",
-            description: "Enjoy the app without any banner advertisements"
         )
     ]
 }
