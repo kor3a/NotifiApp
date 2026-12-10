@@ -72,7 +72,15 @@ struct AllimToken {
 enum AllimColor {
 
     // Surfaces
-    static let canvas = AllimToken(light: 0xF6F7F8, dark: 0x121417)
+    static var canvas: AllimToken {
+        HolidaySeason.isActive ? holidayCanvas : standardCanvas
+    }
+    private static let standardCanvas = AllimToken(light: 0xF6F7F8, dark: 0x121417)
+    /// Over the holidays light mode trades its near-white canvas for a wintry
+    /// blue-grey, so white snowfall and the snow piling on cards can be seen
+    /// at all. White cards read crisper on it too. Dark mode is unchanged —
+    /// snow already shows against it.
+    private static let holidayCanvas = AllimToken(light: 0xCCD9E6, dark: 0x121417)
     static let card = AllimToken(light: 0xFFFFFF, dark: 0x1B1F23)
     static let cardRaised = AllimToken(light: 0xFFFFFF, dark: 0x232830)
     static let border = AllimToken(light: 0xE3E6E9, dark: 0x2B3238)

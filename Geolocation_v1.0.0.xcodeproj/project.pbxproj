@@ -24,7 +24,6 @@
 		011CF6002ED638DD009A31A6 /* ShareStoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 011CF5FF2ED638DD009A31A6 /* ShareStoreView.swift */; };
 		011CF6022ED638E4009A31A6 /* SharedStoreGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 011CF6012ED638E4009A31A6 /* SharedStoreGroup.swift */; };
 		011CF6072ED638F9009A31A6 /* ForgotPasswordViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 011CF6062ED638F9009A31A6 /* ForgotPasswordViewModel.swift */; };
-		0125A7A32F68345D0089F321 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 0125A7A22F68345D0089F321 /* GoogleMobileAds */; };
 		012FB6952F6AED5C0020BB90 /* TutorialMockData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 012FB6942F6AED5C0020BB90 /* TutorialMockData.swift */; };
 		0133243C2FDCAE0D0074A818 /* NotifiNotificationService.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 013324352FDCAE0D0074A818 /* NotifiNotificationService.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		0138242D2EDCD05F0069F38C /* NotificationLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0138242C2EDCD05F0069F38C /* NotificationLog.swift */; };
@@ -40,7 +39,6 @@
 		0183E1F92F743AFE00AB9429 /* AccountSecurityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0183E1F82F743AFE00AB9429 /* AccountSecurityView.swift */; };
 		0183E1FB2F743B0500AB9429 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0183E1FA2F743B0500AB9429 /* AboutView.swift */; };
 		0183E1FD2F743B0C00AB9429 /* ReportFeedbackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0183E1FC2F743B0C00AB9429 /* ReportFeedbackView.swift */; };
-		0188F8592F68568C007953B2 /* BannerAdView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0188F8582F68568C007953B2 /* BannerAdView.swift */; };
 		01897B5B2EBA4AB00038A4D1 /* StoresViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01897B5A2EBA4AB00038A4D1 /* StoresViewModel.swift */; };
 		01A339862FE191EB00207C36 /* Intents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 01A339852FE191EB00207C36 /* Intents.framework */; };
 		01A3398D2FE191EB00207C36 /* NearBuyIntents.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 01A339842FE191EB00207C36 /* NearBuyIntents.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -155,18 +153,18 @@
 		D0A1000000000000000000F4 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = D0A1000000000000000000F2 /* GoogleSignIn */; };
 		DF66A9982E24C86100C15DA9 /* User_Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF66A9972E24C86100C15DA9 /* User_Store.swift */; };
 		FF0200000001AABB00CC0001 /* SpecialElite-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000001AABB00CC0001 /* SpecialElite-Regular.ttf */; };
-		FF0200000002AABB00CC0001 /* Commissioner-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000002AABB00CC0001 /* Commissioner-Regular.ttf */; };
-		FF0200000003AABB00CC0001 /* Commissioner-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000003AABB00CC0001 /* Commissioner-Medium.ttf */; };
-		FF0200000004AABB00CC0001 /* Commissioner-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000004AABB00CC0001 /* Commissioner-SemiBold.ttf */; };
-		FF0200000005AABB00CC0001 /* Commissioner-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000005AABB00CC0001 /* Commissioner-Bold.ttf */; };
-		FF0200000006AABB00CC0001 /* Commissioner-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000006AABB00CC0001 /* Commissioner-ExtraBold.ttf */; };
-		FF0200000007AABB00CC0001 /* Commissioner-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000007AABB00CC0001 /* Commissioner-Black.ttf */; };
 		FF0200000001AABB00CC0002 /* Besley-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000001AABB00CC0002 /* Besley-SemiBold.ttf */; };
+		FF0200000002AABB00CC0001 /* Commissioner-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000002AABB00CC0001 /* Commissioner-Regular.ttf */; };
 		FF0200000002AABB00CC0002 /* Besley-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000002AABB00CC0002 /* Besley-Bold.ttf */; };
+		FF0200000003AABB00CC0001 /* Commissioner-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000003AABB00CC0001 /* Commissioner-Medium.ttf */; };
 		FF0200000003AABB00CC0002 /* Besley-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000003AABB00CC0002 /* Besley-ExtraBold.ttf */; };
+		FF0200000004AABB00CC0001 /* Commissioner-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000004AABB00CC0001 /* Commissioner-SemiBold.ttf */; };
 		FF0200000004AABB00CC0002 /* Besley-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000004AABB00CC0002 /* Besley-Black.ttf */; };
+		FF0200000005AABB00CC0001 /* Commissioner-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000005AABB00CC0001 /* Commissioner-Bold.ttf */; };
 		FF0200000005AABB00CC0002 /* AtkinsonHyperlegibleNext-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000005AABB00CC0002 /* AtkinsonHyperlegibleNext-Regular.ttf */; };
+		FF0200000006AABB00CC0001 /* Commissioner-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000006AABB00CC0001 /* Commissioner-ExtraBold.ttf */; };
 		FF0200000006AABB00CC0002 /* AtkinsonHyperlegibleNext-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000006AABB00CC0002 /* AtkinsonHyperlegibleNext-Medium.ttf */; };
+		FF0200000007AABB00CC0001 /* Commissioner-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000007AABB00CC0001 /* Commissioner-Black.ttf */; };
 		FF0200000007AABB00CC0002 /* AtkinsonHyperlegibleNext-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000007AABB00CC0002 /* AtkinsonHyperlegibleNext-SemiBold.ttf */; };
 		FF0200000008AABB00CC0002 /* AtkinsonHyperlegibleNext-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF0100000008AABB00CC0002 /* AtkinsonHyperlegibleNext-Bold.ttf */; };
 /* End PBXBuildFile section */
@@ -288,7 +286,6 @@
 		0183E1F82F743AFE00AB9429 /* AccountSecurityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSecurityView.swift; sourceTree = "<group>"; };
 		0183E1FA2F743B0500AB9429 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
 		0183E1FC2F743B0C00AB9429 /* ReportFeedbackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportFeedbackView.swift; sourceTree = "<group>"; };
-		0188F8582F68568C007953B2 /* BannerAdView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BannerAdView.swift; sourceTree = "<group>"; };
 		01897B5A2EBA4AB00038A4D1 /* StoresViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoresViewModel.swift; sourceTree = "<group>"; };
 		018D77DF2ED7C43C00E767D6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		01A339842FE191EB00207C36 /* NearBuyIntents.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NearBuyIntents.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -395,18 +392,18 @@
 		DF66A9972E24C86100C15DA9 /* User_Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = User_Store.swift; sourceTree = "<group>"; };
 		DF66A9992E24C86100C15DA9 /* Geolocation_v1.0.0.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Geolocation_v1.0.0.entitlements; sourceTree = "<group>"; };
 		FF0100000001AABB00CC0001 /* SpecialElite-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SpecialElite-Regular.ttf"; sourceTree = "<group>"; };
-		FF0100000002AABB00CC0001 /* Commissioner-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Commissioner-Regular.ttf"; sourceTree = "<group>"; };
-		FF0100000003AABB00CC0001 /* Commissioner-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Commissioner-Medium.ttf"; sourceTree = "<group>"; };
-		FF0100000004AABB00CC0001 /* Commissioner-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Commissioner-SemiBold.ttf"; sourceTree = "<group>"; };
-		FF0100000005AABB00CC0001 /* Commissioner-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Commissioner-Bold.ttf"; sourceTree = "<group>"; };
-		FF0100000006AABB00CC0001 /* Commissioner-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Commissioner-ExtraBold.ttf"; sourceTree = "<group>"; };
-		FF0100000007AABB00CC0001 /* Commissioner-Black.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Commissioner-Black.ttf"; sourceTree = "<group>"; };
 		FF0100000001AABB00CC0002 /* Besley-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Besley-SemiBold.ttf"; sourceTree = "<group>"; };
+		FF0100000002AABB00CC0001 /* Commissioner-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Commissioner-Regular.ttf"; sourceTree = "<group>"; };
 		FF0100000002AABB00CC0002 /* Besley-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Besley-Bold.ttf"; sourceTree = "<group>"; };
+		FF0100000003AABB00CC0001 /* Commissioner-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Commissioner-Medium.ttf"; sourceTree = "<group>"; };
 		FF0100000003AABB00CC0002 /* Besley-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Besley-ExtraBold.ttf"; sourceTree = "<group>"; };
+		FF0100000004AABB00CC0001 /* Commissioner-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Commissioner-SemiBold.ttf"; sourceTree = "<group>"; };
 		FF0100000004AABB00CC0002 /* Besley-Black.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Besley-Black.ttf"; sourceTree = "<group>"; };
+		FF0100000005AABB00CC0001 /* Commissioner-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Commissioner-Bold.ttf"; sourceTree = "<group>"; };
 		FF0100000005AABB00CC0002 /* AtkinsonHyperlegibleNext-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegibleNext-Regular.ttf"; sourceTree = "<group>"; };
+		FF0100000006AABB00CC0001 /* Commissioner-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Commissioner-ExtraBold.ttf"; sourceTree = "<group>"; };
 		FF0100000006AABB00CC0002 /* AtkinsonHyperlegibleNext-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegibleNext-Medium.ttf"; sourceTree = "<group>"; };
+		FF0100000007AABB00CC0001 /* Commissioner-Black.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Commissioner-Black.ttf"; sourceTree = "<group>"; };
 		FF0100000007AABB00CC0002 /* AtkinsonHyperlegibleNext-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegibleNext-SemiBold.ttf"; sourceTree = "<group>"; };
 		FF0100000008AABB00CC0002 /* AtkinsonHyperlegibleNext-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegibleNext-Bold.ttf"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -483,7 +480,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				0125A7A32F68345D0089F321 /* GoogleMobileAds in Frameworks */,
 				D0A1000000000000000000F4 /* GoogleSignIn in Frameworks */,
 				8278FE072C5DD4310017EB72 /* FirebaseAuth in Frameworks */,
 				0115748D2F69DCAB00963138 /* FirebaseMessaging in Frameworks */,
@@ -640,7 +636,6 @@
 				01D86E962F6AD6630007802A /* TutorialOverlayView.swift */,
 				01D86E9A2F6AD6630007802A /* TutorialScenes.swift */,
 				01D86E942F6AD65B0007802A /* TutorialManager.swift */,
-				0188F8582F68568C007953B2 /* BannerAdView.swift */,
 				0110775F2F609A1500E76A67 /* StoreFloatView.swift */,
 				0119CD0E2F4CF96000DEDEFD /* CachedLogoImage.swift */,
 				0119CD0C2F4CF95A00DEDEFD /* AutoDeleteSwipeRail.swift */,
@@ -880,7 +875,6 @@
 				A1B2C3D400000000000000F1 /* FirebaseFunctions */,
 				8278FE082C5DD4310017EB72 /* FirebaseFirestore */,
 				8278FE0A2C5DD4310017EB72 /* FirebaseStorage */,
-				0125A7A22F68345D0089F321 /* GoogleMobileAds */,
 				0115748C2F69DCAB00963138 /* FirebaseMessaging */,
 				D0A1000000000000000000F2 /* GoogleSignIn */,
 			);
@@ -998,7 +992,6 @@
 			mainGroup = 8278FDEB2C5DD1C80017EB72;
 			packageReferences = (
 				8278FE052C5DD4310017EB72 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
-				0125A7A12F68345D0089F321 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
 				D0A1000000000000000000F1 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 			);
 			productRefGroup = 8278FDF52C5DD1C90017EB72 /* Products */;
@@ -1132,7 +1125,6 @@
 				01AC10022FA0000100A1C001 /* AppIconManager.swift in Sources */,
 				01AC10042FA0000100A1C001 /* AppIconsView.swift in Sources */,
 				01BF38AB301C3DE700F49DBC /* BackgroundPickerView.swift in Sources */,
-				0188F8592F68568C007953B2 /* BannerAdView.swift in Sources */,
 				0138242F2EDCD08C0069F38C /* NotificationLogView.swift in Sources */,
 				82D289AE2C61CEBD009F357F /* SignupViewModel.swift in Sources */,
 				748542B32CB5307000C58D9B /* HomeView.swift in Sources */,
@@ -1910,14 +1902,6 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		0125A7A12F68345D0089F321 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 13.1.0;
-			};
-		};
 		8278FE052C5DD4310017EB72 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
@@ -1941,11 +1925,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 8278FE052C5DD4310017EB72 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseMessaging;
-		};
-		0125A7A22F68345D0089F321 /* GoogleMobileAds */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 0125A7A12F68345D0089F321 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
-			productName = GoogleMobileAds;
 		};
 		01A339972FE19CA300207C36 /* FirebaseCore */ = {
 			isa = XCSwiftPackageProductDependency;

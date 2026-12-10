@@ -500,16 +500,6 @@ struct ReminderView: View {
             }
             .allowsHitTesting(showBarcodePanel)
             .zIndex(20)
-
-            // Sticky banner ad above tab bar (hidden for subscribers)
-            if !isSubscribed {
-                VStack(spacing: 0) {
-                    Spacer()
-                    BannerAdView(adUnitID: kBannerAdUnitID)
-                        .frame(height: 50)
-                        .background(OrganicPalette.canvas(colorScheme))
-                }
-            }
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(OrganicPalette.canvas(colorScheme), for: .navigationBar)

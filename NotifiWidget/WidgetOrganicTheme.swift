@@ -58,7 +58,13 @@ struct AllimToken {
 
 /// The Allim aisle palette, as far as the widget needs it.
 enum AllimColor {
-    static let canvas = AllimToken(light: 0xF6F7F8, dark: 0x121417)
+    /// Matches the app: over the holidays light mode moves to a wintry
+    /// blue-grey so the widget's snow shows against it.
+    static var canvas: AllimToken {
+        WidgetHoliday.isActive(on: Date())
+            ? AllimToken(light: 0xCCD9E6, dark: 0x121417)
+            : AllimToken(light: 0xF6F7F8, dark: 0x121417)
+    }
     static let card = AllimToken(light: 0xFFFFFF, dark: 0x1B1F23)
     static let border = AllimToken(light: 0xE3E6E9, dark: 0x2B3238)
 

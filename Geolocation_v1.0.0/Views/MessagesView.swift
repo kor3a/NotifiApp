@@ -15,7 +15,6 @@ struct MessagesView: View {
     /// whole pop-to-root.
     var popToRootSignal: Int = 0
     @ObservedObject private var sessionManager = UserSessionManager.shared
-    @ObservedObject private var subscriptionManager = SubscriptionManager.shared
     @State private var showNewMessage = false
     @State private var showNewGroup = false
     /// The chat being pushed — set by tapping a row, and by a notification
@@ -45,16 +44,6 @@ struct MessagesView: View {
                     Spacer()
                 } else {
                     conversationsList
-                }
-            }
-
-            // Sticky banner ad above tab bar (hidden for subscribers)
-            if !subscriptionManager.isSubscribed {
-                VStack(spacing: 0) {
-                    Spacer()
-                    BannerAdView(adUnitID: kBannerAdUnitID)
-                        .frame(height: 50)
-                        .background(OrganicPalette.canvas(colorScheme))
                 }
             }
         }
@@ -201,9 +190,6 @@ struct MessagesView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .safeAreaInset(edge: .bottom) {
-            Color.clear.frame(height: subscriptionManager.isSubscribed ? 0 : 50)
-        }
         .organicAlert(
             "Delete Group Chat?",
             isPresented: $showDeleteGroupAlert,

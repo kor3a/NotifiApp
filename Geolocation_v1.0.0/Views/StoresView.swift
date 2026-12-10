@@ -91,8 +91,7 @@ struct StoresView: View {
                     // but the @StateObject view model and its onAppear fetch stay on
                     // the previous one, so its items show under the new store's name.
                     .id(storeItem.id)
-                    // The bar floats over pushed screens too, and this one
-                    // pins a banner ad to its bottom edge.
+                    // The bar floats over pushed screens too.
                     .organicTabBarInset()
                 }
 
@@ -147,11 +146,6 @@ struct StoresView: View {
                             }
                         }
                     }
-            }
-
-            // Sticky banner ad at the bottom (list and float modes, hidden for subscribers)
-            if !viewModel.userStoreItems.isEmpty && !subscriptionManager.isSubscribed {
-                bannerAdOverlay
             }
 
             // Floating action button (both list and float modes). Held back
@@ -383,6 +377,12 @@ struct StoresView: View {
                     .foregroundColor(OrganicPalette.ink(colorScheme))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
+                    // Over the holidays the name's first letter wears a Santa hat.
+                    .santaHatOnFirstLetter(
+                        of: sessionManager.currentUser?.name ?? "there",
+                        fontName: "Commissioner-ExtraBold",
+                        size: 34
+                    )
             }
 
             Spacer(minLength: 8)
@@ -390,11 +390,21 @@ struct StoresView: View {
             Button {
                 showProfile = true
             } label: {
-                Image(systemName: "person")
-                    .font(.system(size: 19, weight: .semibold))
-                    .foregroundColor(OrganicPalette.terracotta(colorScheme))
-                    .frame(width: 48, height: 48)
-                    .background(Circle().fill(OrganicPalette.blush(colorScheme)))
+                Group {
+                    if HolidaySeason.isActive {
+                        // Stands on its own in the header — no circle
+                        // behind it like the person glyph has.
+                        SnowmanAvatar(size: 40)
+                            .frame(width: 48, height: 48)
+                    } else {
+                        Image(systemName: "person")
+                            .font(.system(size: 19, weight: .semibold))
+                            .foregroundColor(OrganicPalette.terracotta(colorScheme))
+                            .frame(width: 48, height: 48)
+                            .background(Circle().fill(OrganicPalette.blush(colorScheme)))
+                    }
+                }
+                    .contentShape(Rectangle())
                     // Friend requests used to announce themselves on the
                     // Friends tab. Friends is behind this button now, so the
                     // count has to be visible on it or nothing on this screen
@@ -523,6 +533,7 @@ struct StoresView: View {
         StoreItemView(store: userStoreItem.store, isShared: userStoreItem.isShared)
             .contentShape(Rectangle())
             .background(SurfaceCardBackground(surface: .stores))
+            .catchesSnow(id: userStoreItem.id)
     }
 
     // MARK: - List Content
@@ -628,9 +639,8 @@ struct StoresView: View {
             // Reserve just enough space so the FAB doesn't cover the last store item.
             // The tab bar's room is already part of the safe area — HomeView
             // reserves it per tab for the organic bar floating over this screen —
-            // so only the ad height + 24pt desired gap is needed on top of that.
-            let adHeight: CGFloat = subscriptionManager.isSubscribed ? 0 : 50
-            Color.clear.frame(height: adHeight + 24)
+            // so only the 24pt desired gap is needed on top of that.
+            Color.clear.frame(height: 24)
         }
         .simultaneousGesture(
             DragGesture(minimumDistance: 10)
@@ -733,7 +743,7 @@ struct StoresView: View {
                     } // end: if effectivelyShrunk || !isMenuExpanded
                 }
                 .padding(.trailing, 24)
-                .padding(.bottom, subscriptionManager.isSubscribed ? 24 : 74) // 24pt gap, +50pt for ad
+                .padding(.bottom, 24)
             }
         }
     }
@@ -772,17 +782,6 @@ struct StoresView: View {
             .background(OrganicCardBackground(colorScheme: colorScheme, cornerRadius: 20))
         }
         .buttonStyle(.plain)
-    }
-
-    // MARK: - Banner Ad Overlay
-
-    private var bannerAdOverlay: some View {
-        VStack(spacing: 0) {
-            Spacer()
-            BannerAdView(adUnitID: kBannerAdUnitID)
-                .frame(height: 50)
-                .background(OrganicPalette.canvas(colorScheme))
-        }
     }
 
     // MARK: - FAB Timer Helpers

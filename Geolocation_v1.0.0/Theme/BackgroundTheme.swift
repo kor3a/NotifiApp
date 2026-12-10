@@ -169,7 +169,7 @@ enum AppBackgroundColor: String, CaseIterable, Identifiable {
         case .system:
             // The palette's canvas, so the "Default" swatch and the real
             // backdrop it stands for are the same color.
-            return isDark ? Color(hex: 0x121417) : Color(hex: 0xF6F7F8)
+            return AllimColor.canvas(colorScheme)
         case .graphite:
             return isDark ? Color(red: 0.11, green: 0.11, blue: 0.12)
                           : Color(red: 0.93, green: 0.93, blue: 0.95)

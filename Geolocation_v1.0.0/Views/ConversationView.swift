@@ -11,7 +11,6 @@ struct ConversationView: View {
     let conversation: Conversation
     @ObservedObject var viewModel: MessagesViewModel
     @ObservedObject private var sessionManager = UserSessionManager.shared
-    @ObservedObject private var subscriptionManager = SubscriptionManager.shared
     @State private var messageText = ""
     @State private var scrolledToTopMessageId: String?
     @FocusState private var isInputFocused: Bool
@@ -49,15 +48,6 @@ struct ConversationView: View {
                                 viewModel: viewModel
                             )
                             .id(message.id)
-
-                            // Insert a banner ad after every 5th message (hidden for subscribers)
-                            if (index + 1) % 5 == 0 && !subscriptionManager.isSubscribed {
-                                BannerAdView(adUnitID: kBannerAdUnitID)
-                                    .frame(height: 50)
-                                    .background(OrganicPalette.surface(colorScheme))
-                                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                                    .padding(.vertical, 4)
-                            }
                         }
                     }
                     .padding()
@@ -102,13 +92,6 @@ struct ConversationView: View {
                         proxy.scrollTo(lastMessage.id, anchor: .bottom)
                     }
                 }
-            }
-
-            // Banner ad above input bar (hidden for subscribers)
-            if !subscriptionManager.isSubscribed {
-                BannerAdView(adUnitID: kBannerAdUnitID)
-                    .frame(height: 50)
-                    .background(OrganicPalette.canvas(colorScheme))
             }
 
             // Input bar
