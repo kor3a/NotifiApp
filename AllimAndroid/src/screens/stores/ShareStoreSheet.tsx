@@ -18,6 +18,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Icon from '../../components/AppIcon';
 
 import ProfileAvatar from '../../components/ProfileAvatar';
+import {HolidayHolly, HolidayLights} from '../../components/holiday/HolidayDecorations';
 import {
   Colors,
   Spacing,
@@ -386,12 +387,20 @@ export default function ShareStoreSheet({visible, item, onClose}: Props) {
               ]}
             />
 
+            {/* Over the holidays a string of lights hangs across the top of
+                the sheet, under the grab handle. */}
+            <HolidayLights style={styles.holidayLights} />
+
             {/* Header */}
             <View style={styles.header}>
               <View style={styles.headerText}>
-                <Text style={[styles.title, {color: textPrimary(scheme)}]}>
-                  Share Store
-                </Text>
+                <View style={styles.titleRow}>
+                  <Text style={[styles.title, {color: textPrimary(scheme)}]}>
+                    Share Store
+                  </Text>
+                  {/* And a sprig of holly beside the title. */}
+                  <HolidayHolly width={28} height={25} style={styles.titleHolly} />
+                </View>
                 <Text
                   style={[styles.subtitle, {color: textSecondary(scheme)}]}
                   numberOfLines={1}>
@@ -633,6 +642,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.md,
     marginBottom: Spacing.lg,
+  },
+  holidayLights: {
+    marginHorizontal: -Spacing.sm,
+    marginTop: -Spacing.sm,
+    marginBottom: Spacing.xs,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+  },
+  titleHolly: {
+    marginLeft: 4,
+    marginTop: -4,
   },
   headerText: {
     flex: 1,

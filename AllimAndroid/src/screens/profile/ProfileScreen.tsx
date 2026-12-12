@@ -20,6 +20,10 @@ import {launchImageLibrary} from 'react-native-image-picker';
 
 import GradientBackground from '../../components/GradientBackground';
 import ProfileAvatar from '../../components/ProfileAvatar';
+import SnowCap from '../../components/holiday/SnowCap';
+import {SantaHat} from '../../components/holiday/SantaHatText';
+import {HolidayHolly} from '../../components/holiday/HolidayDecorations';
+import {isHolidaySeason} from '../../theme/holiday';
 import {hasPremiumAccess} from '../../services/subscription';
 import {
   cardBackground,
@@ -172,56 +176,69 @@ export default function ProfileScreen() {
         />
         <ScrollView contentContainerStyle={[profileStyles.scroll, {paddingTop: 8}]}>
           {/* Identity */}
-          <View style={[cardStyle(scheme), styles.identityCard]}>
-            <TouchableOpacity
-              onPress={handlePickPhoto}
-              disabled={uploadingPhoto}
-              activeOpacity={0.8}
-              accessibilityLabel="Change profile picture">
-              {uploadingPhoto ? (
-                <View style={[styles.avatarPlaceholder, {backgroundColor: p.blush}]}>
-                  <ActivityIndicator color={p.accent} />
+          <View>
+            <View style={[cardStyle(scheme), styles.identityCard]}>
+              {/* A sprig of holly on the card's corner over the holidays. */}
+              <HolidayHolly width={40} height={36} style={styles.cardHolly} />
+              <TouchableOpacity
+                onPress={handlePickPhoto}
+                disabled={uploadingPhoto}
+                activeOpacity={0.8}
+                accessibilityLabel="Change profile picture">
+                {uploadingPhoto ? (
+                  <View style={[styles.avatarPlaceholder, {backgroundColor: p.blush}]}>
+                    <ActivityIndicator color={p.accent} />
+                  </View>
+                ) : (
+                  <ProfileAvatar
+                    url={currentUser.profilePictureURL}
+                    name={currentUser.name}
+                    size={92}
+                  />
+                )}
+                <View
+                  style={[
+                    styles.cameraBadge,
+                    {backgroundColor: p.accent, borderColor: cardBackground(scheme)},
+                  ]}>
+                  <Icon name="camera" size={14} color="#fff" />
                 </View>
-              ) : (
-                <ProfileAvatar
-                  url={currentUser.profilePictureURL}
-                  name={currentUser.name}
-                  size={92}
-                />
-              )}
-              <View
-                style={[
-                  styles.cameraBadge,
-                  {backgroundColor: p.accent, borderColor: cardBackground(scheme)},
-                ]}>
-                <Icon name="camera" size={14} color="#fff" />
-              </View>
-            </TouchableOpacity>
-
-            <View style={styles.identityText}>
-              <View style={styles.nameRow}>
-                <Text
-                  style={[styles.userName, {color: textPrimary(scheme)}]}
-                  numberOfLines={1}>
-                  {currentUser.name}
-                </Text>
-                {isPremium && (
-                  <View style={[styles.premiumBadge, {backgroundColor: p.sage}]}>
-                    <Text style={[styles.premiumText, {color: p.sageInk}]}>PREMIUM</Text>
+                {/* Over the holidays the avatar wears a Santa hat, tipped over
+                    its top-left like it's been pulled on in a hurry. */}
+                {isHolidaySeason() && (
+                  <View pointerEvents="none" style={styles.avatarHat}>
+                    <SantaHat width={46} height={50} />
                   </View>
                 )}
+              </TouchableOpacity>
+
+              <View style={styles.identityText}>
+                <View style={styles.nameRow}>
+                  <Text
+                    style={[styles.userName, {color: textPrimary(scheme)}]}
+                    numberOfLines={1}>
+                    {currentUser.name}
+                  </Text>
+                  {isPremium && (
+                    <View style={[styles.premiumBadge, {backgroundColor: p.sage}]}>
+                      <Text style={[styles.premiumText, {color: p.sageInk}]}>PREMIUM</Text>
+                    </View>
+                  )}
+                </View>
+                <Text
+                  style={[styles.userHandle, {color: textSecondary(scheme)}]}
+                  numberOfLines={1}>
+                  @{currentUser.userId}
+                </Text>
+                <Text
+                  style={[styles.userEmail, {color: textSecondary(scheme)}]}
+                  numberOfLines={1}>
+                  {currentUser.email}
+                </Text>
               </View>
-              <Text
-                style={[styles.userHandle, {color: textSecondary(scheme)}]}
-                numberOfLines={1}>
-                @{currentUser.userId}
-              </Text>
-              <Text
-                style={[styles.userEmail, {color: textSecondary(scheme)}]}
-                numberOfLines={1}>
-                {currentUser.email}
-              </Text>
             </View>
+            {/* Holiday snow settling on the card's top edge. */}
+            <SnowCap id="profile-identity-card" />
           </View>
 
           {/* Account */}
@@ -352,6 +369,17 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 16,
+  },
+  cardHolly: {
+    position: 'absolute',
+    top: 14,
+    left: 14,
+  },
+  avatarHat: {
+    position: 'absolute',
+    top: -28,
+    left: -8,
+    transform: [{rotate: '-24deg'}],
   },
   identityCard: {
     alignItems: 'center',

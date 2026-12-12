@@ -23,6 +23,8 @@ import Icon from '../../components/AppIcon';
 
 import GradientBackground from '../../components/GradientBackground';
 import ProfileAvatar from '../../components/ProfileAvatar';
+import SnowCap from '../../components/holiday/SnowCap';
+import {HolidayHolly} from '../../components/holiday/HolidayDecorations';
 import {
   Colors,
   Spacing,
@@ -556,16 +558,27 @@ export default function FriendsScreen() {
     );
   }
 
+  // Holiday snow settling on a card's top edge. Most cards sit below a 4dp
+  // top margin; `edge` says where the card's top is when it doesn't.
+  function withSnow(id: string, card: React.ReactNode, edge = 4) {
+    return (
+      <View>
+        {card}
+        <SnowCap id={id} edge={edge} />
+      </View>
+    );
+  }
+
   function renderRow({item}: {item: Row}) {
     switch (item.kind) {
       case 'label':
         return renderSectionLabel(item.title, item.count, item.highlighted);
       case 'request':
-        return renderRequest(item.friendship);
+        return withSnow(`friend-request-${item.friendship.id}`, renderRequest(item.friendship));
       case 'sent':
-        return renderSent(item.friendship);
+        return withSnow(`friend-sent-${item.friendship.id}`, renderSent(item.friendship));
       case 'friend':
-        return renderFriend(item.friendship, item.isFamily);
+        return withSnow(`friend-${item.friendship.id}`, renderFriend(item.friendship, item.isFamily));
       case 'noResults':
         return renderNoResults();
       case 'empty':
@@ -662,7 +675,11 @@ export default function FriendsScreen() {
             <Icon name="chevron-back" size={28} color={p.accent} />
           </TouchableOpacity>
         )}
-        <Text style={[styles.headerTitle, {color: textPrimary(scheme)}]}>Friends</Text>
+        <View style={styles.titleWithHolly}>
+          <Text style={[styles.headerTitle, {color: textPrimary(scheme)}]}>Friends</Text>
+          {/* Over the holidays a sprig of holly is tucked in beside the title. */}
+          <HolidayHolly width={34} height={30} style={styles.titleHolly} />
+        </View>
         <TouchableOpacity
           onPress={() => setShowAddFriend(true)}
           style={[styles.addBtn, {backgroundColor: p.accent}]}
@@ -690,7 +707,7 @@ export default function FriendsScreen() {
         )}
       </View>
 
-      {sections.family.length > 0 && !isFiltering && renderFamilyCard()}
+      {sections.family.length > 0 && !isFiltering && withSnow('friends-family-card', renderFamilyCard(), 0)}
     </View>
   );
 
@@ -913,8 +930,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  headerTitle: {
+  titleWithHolly: {
     flex: 1,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+  },
+  titleHolly: {
+    marginLeft: 2,
+    marginTop: -2,
+  },
+  headerTitle: {
     fontSize: 38,
     fontWeight: '800',
     letterSpacing: -0.5,

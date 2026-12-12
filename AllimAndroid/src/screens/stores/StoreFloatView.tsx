@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import Icon from '../../components/AppIcon';
 import StoreLogo from '../../components/StoreLogo';
+import {OrnamentCap} from '../../components/holiday/HolidayDecorations';
 import {Colors} from '../../theme/AppTheme';
 import {UserStoreItem} from '../../models';
 
@@ -379,6 +380,8 @@ function FloatIcon(props: IconProps) {
           transform: [{scale: pressed && !isEditMode ? 0.88 : 1}],
         })}>
         <StoreLogo storeName={item.store.name} size={CIRCLE_SIZE} />
+        {/* Over the holidays each store hangs like a tree ornament. */}
+        <OrnamentCap diameter={CIRCLE_SIZE} />
         {count > 0 && (
           <View style={styles.countBadge}>
             <Text style={styles.countText}>{count}</Text>

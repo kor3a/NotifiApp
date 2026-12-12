@@ -340,6 +340,8 @@ struct StoreFloatView: View {
                         .stroke(OrganicPalette.surface(colorScheme).opacity(0.6), lineWidth: 1.5)
                 )
                 .shadow(color: OrganicPalette.shadow(colorScheme), radius: 8, x: 0, y: 4)
+                // Over the holidays each store hangs like a tree ornament.
+                .holidayOrnamentCap(diameter: circleSize)
 
             // Reminder count badge
             if item.store.reminderCount > 0 {

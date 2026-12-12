@@ -19,6 +19,8 @@ import {format, isToday, isYesterday} from 'date-fns';
 import GradientBackground from '../../components/GradientBackground';
 import ProfileAvatar from '../../components/ProfileAvatar';
 import PrimaryButton from '../../components/PrimaryButton';
+import SnowCap from '../../components/holiday/SnowCap';
+import {HolidayLights} from '../../components/holiday/HolidayDecorations';
 import NewMessageSheet from './NewMessageSheet';
 import NewGroupSheet from './NewGroupSheet';
 import {
@@ -285,96 +287,100 @@ export default function MessagesScreen() {
 
     let row: Swipeable | null = null;
     return (
-      <Swipeable
-        ref={ref => {
-          row = ref;
-        }}
-        renderRightActions={() => renderRightActions(item, row)}
-        overshootRight={false}
-        rightThreshold={40}
-        onSwipeableWillOpen={() => {
-          if (openRow.current && openRow.current !== row) {
-            openRow.current.close();
-          }
-          openRow.current = row;
-        }}>
-        <TouchableOpacity
-          style={[styles.convoCard, cardStyle(scheme)]}
-          onPress={() => openConversation(item)}
-          onLongPress={() => handleSwipeDelete(item)}
-          activeOpacity={0.75}>
-          {isGroup ? (
-            <View style={styles.groupAvatar}>
-              <Icon name="people" size={22} color={Colors.purple} />
-            </View>
-          ) : (
-            <ProfileAvatar
-              url={otherId ? avatarUrl(item, otherId) : undefined}
-              name={title}
-              size={46}
-            />
-          )}
-          <View style={styles.convoContent}>
-            <View style={styles.convoTop}>
-              <Text
-                style={[styles.convoName, {color: textPrimary(scheme)}]}
-                numberOfLines={1}>
-                {title}
-              </Text>
-              {/* iOS shows the other person's username next to their name so
-                  two contacts with the same display name stay distinct. */}
-              {!isGroup && !!otherId && (
+      <View>
+        <Swipeable
+          ref={ref => {
+            row = ref;
+          }}
+          renderRightActions={() => renderRightActions(item, row)}
+          overshootRight={false}
+          rightThreshold={40}
+          onSwipeableWillOpen={() => {
+            if (openRow.current && openRow.current !== row) {
+              openRow.current.close();
+            }
+            openRow.current = row;
+          }}>
+          <TouchableOpacity
+            style={[styles.convoCard, cardStyle(scheme)]}
+            onPress={() => openConversation(item)}
+            onLongPress={() => handleSwipeDelete(item)}
+            activeOpacity={0.75}>
+            {isGroup ? (
+              <View style={styles.groupAvatar}>
+                <Icon name="people" size={22} color={Colors.purple} />
+              </View>
+            ) : (
+              <ProfileAvatar
+                url={otherId ? avatarUrl(item, otherId) : undefined}
+                name={title}
+                size={46}
+              />
+            )}
+            <View style={styles.convoContent}>
+              <View style={styles.convoTop}>
                 <Text
-                  style={[styles.convoHandle, {color: textSecondary(scheme)}]}
+                  style={[styles.convoName, {color: textPrimary(scheme)}]}
                   numberOfLines={1}>
-                  @{otherId}
+                  {title}
                 </Text>
-              )}
-              <View style={{flex: 1}} />
-              <Text style={[styles.convoTime, {color: textSecondary(scheme)}]}>
-                {timeStr}
-              </Text>
-            </View>
-            <View style={styles.convoBottom}>
-              {isGroup && !!members && (
-                <Text
-                  style={[styles.members, {color: textSecondary(scheme)}]}
-                  numberOfLines={1}>
-                  {members}
-                </Text>
-              )}
-              {preview ? (
-                <Text
-                  style={[styles.lastMsg, {color: textSecondary(scheme)}]}
-                  numberOfLines={1}>
-                  {preview}
-                </Text>
-              ) : (
-                // A group row already carries its member list as a subtitle, so
-                // iOS only falls back to this placeholder on 1:1 rows.
-                !isGroup && (
+                {/* iOS shows the other person's username next to their name so
+                    two contacts with the same display name stay distinct. */}
+                {!isGroup && !!otherId && (
                   <Text
-                    style={[
-                      styles.lastMsg,
-                      styles.lastMsgEmpty,
-                      {color: textSecondary(scheme)},
-                    ]}
+                    style={[styles.convoHandle, {color: textSecondary(scheme)}]}
                     numberOfLines={1}>
-                    No messages yet
+                    @{otherId}
                   </Text>
-                )
-              )}
-              {unread > 0 && (
-                <View style={styles.badge}>
-                  <Text style={styles.badgeText}>
-                    {unread > 99 ? '99+' : unread}
+                )}
+                <View style={{flex: 1}} />
+                <Text style={[styles.convoTime, {color: textSecondary(scheme)}]}>
+                  {timeStr}
+                </Text>
+              </View>
+              <View style={styles.convoBottom}>
+                {isGroup && !!members && (
+                  <Text
+                    style={[styles.members, {color: textSecondary(scheme)}]}
+                    numberOfLines={1}>
+                    {members}
                   </Text>
-                </View>
-              )}
+                )}
+                {preview ? (
+                  <Text
+                    style={[styles.lastMsg, {color: textSecondary(scheme)}]}
+                    numberOfLines={1}>
+                    {preview}
+                  </Text>
+                ) : (
+                  // A group row already carries its member list as a subtitle, so
+                  // iOS only falls back to this placeholder on 1:1 rows.
+                  !isGroup && (
+                    <Text
+                      style={[
+                        styles.lastMsg,
+                        styles.lastMsgEmpty,
+                        {color: textSecondary(scheme)},
+                      ]}
+                      numberOfLines={1}>
+                      No messages yet
+                    </Text>
+                  )
+                )}
+                {unread > 0 && (
+                  <View style={styles.badge}>
+                    <Text style={styles.badgeText}>
+                      {unread > 99 ? '99+' : unread}
+                    </Text>
+                  </View>
+                )}
+              </View>
             </View>
-          </View>
-        </TouchableOpacity>
-      </Swipeable>
+          </TouchableOpacity>
+        </Swipeable>
+        {/* Holiday snow settling on the card's top edge, below its top margin. */}
+        <SnowCap id={`conversation-${item.id}`} edge={4} />
+      </View>
     );
   }
 
@@ -407,6 +413,9 @@ export default function MessagesScreen() {
             </View>
           </View>
         </View>
+
+        {/* Over the holidays a string of lights hangs under the title. */}
+        <HolidayLights style={styles.holidayLights} />
 
         {loading ? (
           <View style={styles.center}>
@@ -452,6 +461,10 @@ export default function MessagesScreen() {
 }
 
 const styles = StyleSheet.create({
+  holidayLights: {
+    marginHorizontal: Spacing.md,
+    marginTop: -6,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

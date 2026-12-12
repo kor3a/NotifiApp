@@ -26,7 +26,7 @@ const ASCENDERS = new Set(['b', 'd', 'f', 'h', 'k', 'l', 't']);
  * and a white fur brim. Drawn on a 100 × 100 box; the flopped tip and pom-pom
  * hang out past its right edge, so the canvas is 130 wide.
  */
-function SantaHat({width, height}: {width: number; height: number}) {
+export function SantaHat({width, height}: {width: number; height: number}) {
   const dark = useColorScheme() === 'dark';
   const red = dark ? '#F55454' : '#D6292E';
   const redShade = dark ? '#CC333D' : '#A3141F';
