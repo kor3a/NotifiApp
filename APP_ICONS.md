@@ -135,6 +135,21 @@ Assets.xcassets/AllimNotificationAvatar.imageset/AllimNotificationAvatar.png
 Nothing in the code refers to a filename, only to asset names, so there's
 nothing else to change.
 
+## Holiday icon (December 2026)
+
+For the holidays the shipped icon wears a Santa hat, snow on the roof, holly
+on the check badge, falling flakes and a drift along the bottom. Unlike the
+in-app decorations it doesn't switch off by date: an icon only changes with a
+new build. To put the everyday icon back:
+
+- iOS: point `Allim.icon/icon.json` back at `allim-icon-teal-1024.png` (still
+  in the bundle), and restore `AppIconPreview-Default.png` and
+  `AllimNotificationAvatar.png` from the commit before the holiday icon.
+- Android: restore `AllimAndroid/assets/icon.png` and
+  `AllimAndroid/assets/adaptive-icon.png` the same way.
+
+The alternates (Pink, Wash) are left as they are.
+
 ## Notes
 
 - The shipped icon's layer is a full-bleed opaque PNG, so `icon.json` carries

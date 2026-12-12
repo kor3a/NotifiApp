@@ -192,6 +192,13 @@ struct FriendsView: View {
                     Text("Friends")
                         .font(OrganicPalette.display(40))
                         .foregroundColor(OrganicPalette.ink(colorScheme))
+                        // Over the holidays a sprig of holly is tucked in
+                        // beside the title, clear of the add button.
+                        .overlay(alignment: .topTrailing) {
+                            HolidayHolly()
+                                .frame(width: 34, height: 30)
+                                .offset(x: 30, y: -2)
+                        }
 
                     Spacer()
 
@@ -212,6 +219,7 @@ struct FriendsView: View {
 
                 if !viewModel.familyMembers.isEmpty && !viewModel.isFilteringFriends {
                     familyCard
+                        .catchesSnow(id: "friends-family-card")
                 }
             }
             .organicRow()
@@ -367,6 +375,7 @@ struct FriendsView: View {
                     onAccept: { viewModel.acceptRequest(friendship) },
                     onReject: { viewModel.rejectRequest(friendship) }
                 )
+                .catchesSnow(id: "friend-request-\(friendship.id)")
                 .organicRow()
             }
         }
@@ -385,6 +394,7 @@ struct FriendsView: View {
                         showingCancelAlert = true
                     }
                 )
+                .catchesSnow(id: "friend-sent-\(friendship.id)")
                 .organicRow()
                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                     Button(role: .destructive) {
@@ -439,6 +449,7 @@ struct FriendsView: View {
                 }
             }
         )
+        .catchesSnow(id: "friend-\(friendship.id)")
         .organicRow()
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button(role: .destructive) {

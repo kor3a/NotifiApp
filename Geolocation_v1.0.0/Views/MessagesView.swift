@@ -32,6 +32,11 @@ struct MessagesView: View {
             VStack(spacing: 0) {
                 header
 
+                // Over the holidays a string of lights hangs under the title.
+                HolidayLightString()
+                    .padding(.horizontal, 16)
+                    .padding(.top, -6)
+
                 if viewModel.isLoading && viewModel.conversations.isEmpty {
                     Spacer()
                     ProgressView("Loading messages...")
@@ -176,6 +181,7 @@ struct MessagesView: View {
                         currentUserId: sessionManager.currentUser?.userId ?? "",
                         profilePictureURL: viewModel.profilePictureURL(for: conversation)
                     )
+                    .catchesSnow(id: "conversation-\(conversation.id)")
                 }
                 .buttonStyle(.plain)
                 .organicRow()

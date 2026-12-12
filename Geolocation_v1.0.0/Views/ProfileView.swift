@@ -173,6 +173,18 @@ struct ProfileView: View {
                 showImagePicker = true
             } label: {
                 avatar(for: user)
+                    // Over the holidays the avatar wears a Santa hat, tipped
+                    // over its top-left like it's been pulled on in a hurry.
+                    .overlay(alignment: .topLeading) {
+                        if HolidaySeason.isActive {
+                            SantaHatView()
+                                .frame(width: 54, height: 52)
+                                .rotationEffect(.degrees(-24), anchor: .bottom)
+                                .offset(x: -6, y: -26)
+                                .allowsHitTesting(false)
+                                .accessibilityHidden(true)
+                        }
+                    }
                     .overlay(alignment: .bottomTrailing) {
                         Image(systemName: "camera.fill")
                             .font(.system(size: 12, weight: .semibold))
@@ -220,6 +232,12 @@ struct ProfileView: View {
         .padding(.horizontal, 20)
         .frame(maxWidth: .infinity)
         .background(OrganicCardBackground(colorScheme: colorScheme, cornerRadius: 28))
+        .overlay(alignment: .topLeading) {
+            HolidayHolly()
+                .frame(width: 40, height: 36)
+                .padding(14)
+        }
+        .catchesSnow(id: "profile-identity-card")
     }
 
     /// The picture being uploaded right now wins over the stored one, so the

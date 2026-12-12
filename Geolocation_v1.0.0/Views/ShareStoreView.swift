@@ -258,6 +258,16 @@ struct ShareStoreView: View {
 
                 ScrollView {
                     VStack(spacing: 20) {
+                        // Over the holidays a string of lights hangs across
+                        // the top of the sheet. It sits in the padding above
+                        // the header rather than pushing it down.
+                        if HolidaySeason.isActive {
+                            HolidayLightString()
+                                .padding(.horizontal, -8)
+                                .padding(.top, -14)
+                                .padding(.bottom, -14)
+                        }
+
                         // Store Info — hero header, with the info bubble on the
                         // same row and its explainer expanding underneath.
                         storeHeader
@@ -434,6 +444,12 @@ struct ShareStoreView: View {
                     )
                     .shadow(color: OrganicPalette.shadow(colorScheme), radius: 8, x: 0, y: 4)
             }
+        }
+        // A sprig of holly on the tile's corner over the holidays.
+        .overlay(alignment: .topTrailing) {
+            HolidayHolly()
+                .frame(width: 28, height: 25)
+                .offset(x: 10, y: -9)
         }
     }
 
