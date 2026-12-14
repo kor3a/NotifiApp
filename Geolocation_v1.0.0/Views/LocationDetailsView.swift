@@ -32,10 +32,11 @@ struct LocationDetailsView: View {
     private var matchingUserStoreItem: UserStoreItem? {
         guard let mapSelection = mapSelection else { return nil }
         let storeName = mapSelection.name ?? ""
-        let normalizedId = Store.normalizedId(from: storeName)
+        let key = Store.matchKey(from: storeName)
+        guard !key.isEmpty else { return nil }
 
         return viewModel.userStoreItems.first { userStoreItem in
-            Store.normalizedId(from: userStoreItem.store.name) == normalizedId
+            Store.matchKey(from: userStoreItem.store.name) == key
         }
     }
 

@@ -57,5 +57,36 @@ final class StoreNameMatchingTests: XCTestCase {
     func testEmptyNameNeverMatches() {
         XCTAssertFalse(matches("Albertsons", ""))
         XCTAssertFalse(matches("", "Albertsons"))
+        XCTAssertFalse(matches("", ""))
+        XCTAssertFalse(matches("&", "!!"))
+    }
+
+    /// The same chain written with and without spaces around "&" used to
+    /// normalize to `tandt-supermarket` and `t-and-t-supermarket`, so a branch
+    /// listed the other way got no pin and no geofence.
+    func testAmpersandSpacingDoesNotMatter() {
+        XCTAssertTrue(matches("T&T Supermarket", "T & T Supermarket"))
+        XCTAssertTrue(matches("T & T Supermarket", "T&T Supermarket"))
+        XCTAssertTrue(matches("T&T Supermarket", "T and T Supermarket"))
+        XCTAssertTrue(matches("T&T Supermarket", "T&T Supermarket Downtown"))
+        XCTAssertTrue(matches("Barnes & Noble", "Barnes&Noble"))
+    }
+
+    /// Apple Maps writes the curly apostrophe; people type the straight one.
+    func testCurlyApostropheMatchesStraightOne() {
+        XCTAssertTrue(matches("Trader Joe's", "Trader Joe\u{2019}s"))
+        XCTAssertTrue(matches("Trader Joe\u{2019}s", "Trader Joes"))
+    }
+
+    func testAccentsAndHyphensDoNotMatter() {
+        XCTAssertTrue(matches("Cafe Mam", "Caf\u{00E9} Mam"))
+        XCTAssertTrue(matches("H-Mart", "HMart"))
+    }
+
+    /// Dropping spacing must not let a different store through.
+    func testSpacingInsensitivityKeepsUnrelatedStoresApart() {
+        XCTAssertFalse(matches("T&T Supermarket", "Tandy Leather"))
+        XCTAssertFalse(matches("T&T Supermarket", "TJ Maxx"))
+        XCTAssertFalse(matches("H Mart", "Walmart"))
     }
 }

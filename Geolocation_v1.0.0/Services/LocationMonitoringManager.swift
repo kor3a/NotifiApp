@@ -514,10 +514,15 @@ class LocationMonitoringManager: NSObject, ObservableObject {
     /// name for the same POI ("H Mart Rancho Cucamonga" for a store saved as
     /// "H Mart"), and can return the shorter form for one saved longer. Either name
     /// being a prefix of the other covers both without matching unrelated stores.
-    static func storeNamesMatch(_ normalizedA: String, _ normalizedB: String) -> Bool {
-        if normalizedA == normalizedB { return true }
-        guard !normalizedA.isEmpty, !normalizedB.isEmpty else { return false }
-        return normalizedA.hasPrefix(normalizedB) || normalizedB.hasPrefix(normalizedA)
+    ///
+    /// Names are compared by `Store.matchKey`, so differences in spacing or
+    /// punctuation ("T&T" against "T & T", "Joe's" against "Joe’s") don't stop
+    /// a branch from matching. Takes either raw names or `normalizedId`s.
+    static func storeNamesMatch(_ nameA: String, _ nameB: String) -> Bool {
+        let keyA = Store.matchKey(from: nameA)
+        let keyB = Store.matchKey(from: nameB)
+        guard !keyA.isEmpty, !keyB.isEmpty else { return false }
+        return keyA.hasPrefix(keyB) || keyB.hasPrefix(keyA)
     }
 
     /// Whether any list behind this store name currently has incomplete reminders.

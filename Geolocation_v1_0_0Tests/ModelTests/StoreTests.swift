@@ -8,6 +8,32 @@ import XCTest
 
 final class StoreTests: XCTestCase {
 
+    // MARK: - matchKey Tests
+
+    func testMatchKey_ignoresSpacingAndPunctuation() {
+        XCTAssertEqual(Store.matchKey(from: "T&T Supermarket"), "tandtsupermarket")
+        XCTAssertEqual(Store.matchKey(from: "T & T Supermarket"), "tandtsupermarket")
+        XCTAssertEqual(Store.matchKey(from: "Trader Joe\u{2019}s"), "traderjoes")
+        XCTAssertEqual(Store.matchKey(from: "Caf\u{00E9} Mam"), "cafemam")
+    }
+
+    /// Callers pass saved IDs as well as raw names, so both must give one key.
+    func testMatchKey_sameForNameAndItsNormalizedId() {
+        for name in ["T & T Supermarket", "Trader Joe's", "99 Ranch Market", "Barnes & Noble", "H-Mart"] {
+            XCTAssertEqual(
+                Store.matchKey(from: Store.normalizedId(from: name)),
+                Store.matchKey(from: name),
+                name
+            )
+        }
+    }
+
+    /// The saved ID must not change, or existing stores would lose their lists.
+    func testNormalizedId_isUnchangedByMatchKey() {
+        XCTAssertEqual(Store.normalizedId(from: "T & T Supermarket"), "t-and-t-supermarket")
+        XCTAssertEqual(Store.normalizedId(from: "T&T Supermarket"), "tandt-supermarket")
+    }
+
     // MARK: - normalizedId Tests
 
     func testNormalizedId_lowercases() {

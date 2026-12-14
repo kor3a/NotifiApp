@@ -690,10 +690,27 @@ class StoresViewModel: ObservableObject {
         }
     }
 
+    /// Whether the user already has this store, spelled the same way or not
+    /// ("T&T Supermarket" and "T & T Supermarket" are one store).
+    func isStoreAdded(named name: String) -> Bool {
+        let key = Store.matchKey(from: name)
+        guard !key.isEmpty else { return false }
+        return userStoreItems.contains { Store.matchKey(from: $0.store.name) == key }
+    }
+
     /// Add a store to the current user's list
     /// Stores are identified by name - adding "Walmart" tracks all Walmart locations
     func addStoreToUser(store: Store) {
         guard !TutorialManager.shared.isActive else { return }
+
+        // The Firestore check below goes by ID, which differs between spellings
+        // of the same name, so it alone would let the same store in twice.
+        if isStoreAdded(named: store.name) {
+            DispatchQueue.main.async {
+                self.errorMessage = "Store already added"
+            }
+            return
+        }
         guard let userId = sessionManager.currentUser?.userId,
               let userEmail = sessionManager.currentUser?.email else {
             DispatchQueue.main.async {

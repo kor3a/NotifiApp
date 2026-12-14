@@ -212,9 +212,7 @@ struct AddStoreView: View {
     private func resultRow(for searchResult: SearchResultStore) -> some View {
         // A store already on the list can't be added again, so its row goes
         // quiet and shows a sage check instead of the add glyph.
-        let isAdded = viewModel.userStoreItems.contains {
-            Store.normalizedId(from: $0.store.name) == searchResult.id
-        }
+        let isAdded = viewModel.isStoreAdded(named: searchResult.name)
 
         return Button {
             guard canAddStore else {
