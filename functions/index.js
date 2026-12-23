@@ -1128,22 +1128,59 @@ exports.searchNearbyStores = onCall(
 // Returns: { content: <assistant message string> }
 // ---------------------------------------------------------------------------
 
+// The one model every AI request uses. gpt-4o-mini shuts down on Jan 14, 2027;
+// OpenAI's deprecations page names gpt-6-luna as its replacement. Older app
+// builds may still send model: 'gpt-4o-mini' — that is ignored and mapped here,
+// so this server change alone moves every app version over.
+const OPENAI_MODEL = 'gpt-6-luna';
 // Only these models may be requested — prevents a caller from selecting an
-// arbitrarily expensive model. The app only uses gpt-4o-mini.
-const ALLOWED_OPENAI_MODELS = ['gpt-4o-mini'];
+// arbitrarily expensive model.
+const ALLOWED_OPENAI_MODELS = [OPENAI_MODEL];
 const OPENAI_MAX_MESSAGES = 40;
 const OPENAI_MAX_TOTAL_CHARS = 24000; // ~ cap request size / cost
 const OPENAI_MAX_OUTPUT_TOKENS = 1024;
 
-exports.openAIChat = onCall(
-    { secrets: [OPENAI_API_KEY] },
-    async (request) => {
-        if (!request.auth) {
-            throw new HttpsError(
-                'unauthenticated',
-                'You must be signed in to use this feature.'
-            );
+// Per-user daily cap on AI calls (openAIChat + categorizeItems combined).
+// A normal user makes a handful a day; this stops one account — or a script
+// that signed up through the public web API key — from running up the bill.
+const AI_DAILY_LIMIT_PER_USER = 60;
+
+// Flip to true only after app builds that send App Check tokens are live and
+// the App Check metrics page shows nearly all openAIChat traffic as verified.
+// Turning it on earlier rejects every current app install.
+const ENFORCE_APP_CHECK = false;
+
+// Signed in AND email verified. Google / Apple sign-ins are always verified;
+// email+password users must click the link (the apps already gate on this),
+// so real users are unaffected while throwaway sign-ups are kept out.
+function requireVerifiedUser(request) {
+    if (!request.auth) {
+        throw new HttpsError('unauthenticated', 'You must be signed in to use this feature.');
+    }
+    if (request.auth.token.email_verified !== true) {
+        throw new HttpsError('permission-denied', 'Please verify your email to use this feature.');
+    }
+}
+
+// Counts one AI call against the user's daily cap; throws once it is used up.
+// aiUsage/* has no Firestore rule, so only this server code can read or write it.
+async function consumeAiQuota(uid) {
+    const day = new Date().toISOString().slice(0, 10); // UTC day
+    const ref = db.collection('aiUsage').doc(`${uid}_${day}`);
+    await db.runTransaction(async (tx) => {
+        const snap = await tx.get(ref);
+        const count = snap.exists ? snap.get('count') || 0 : 0;
+        if (count >= AI_DAILY_LIMIT_PER_USER) {
+            throw new HttpsError('resource-exhausted', 'Daily AI limit reached. Try again tomorrow.');
         }
+        tx.set(ref, { uid, day, count: count + 1, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    });
+}
+
+exports.openAIChat = onCall(
+    { secrets: [OPENAI_API_KEY], enforceAppCheck: ENFORCE_APP_CHECK, maxInstances: 5 },
+    async (request) => {
+        requireVerifiedUser(request);
 
         const {
             messages,
@@ -1177,7 +1214,7 @@ exports.openAIChat = onCall(
         const chosenModel =
             typeof model === 'string' && ALLOWED_OPENAI_MODELS.includes(model)
                 ? model
-                : 'gpt-4o-mini';
+                : OPENAI_MODEL;
         const chosenTemperature =
             typeof temperature === 'number' && temperature >= 0 && temperature <= 2
                 ? temperature
@@ -1194,6 +1231,8 @@ exports.openAIChat = onCall(
                 'OpenAI key is not configured on the server.'
             );
         }
+
+        await consumeAiQuota(request.auth.uid);
 
         // Older app builds categorize items through this generic proxy. Send
         // those through the shared category memory too, so they stop paying
@@ -1229,11 +1268,17 @@ async function requestOpenAICompletion(apiKey, { model, messages, temperature, m
                 'Content-Type': 'application/json',
                 Authorization: `Bearer ${apiKey}`,
             },
+            // gpt-6-luna reasons by default (medium effort), and reasoning tokens
+            // count against max_completion_tokens — with a 1024 cap that can
+            // leave an empty reply. 'none' keeps these short tasks fast and
+            // cheap. Newer models take max_completion_tokens, not max_tokens.
+            // temperature is left out: the model page doesn't say it's
+            // supported — test in the emulator and add it back if accepted.
             body: JSON.stringify({
                 model,
                 messages,
-                temperature,
-                max_tokens: maxTokens,
+                reasoning_effort: 'none',
+                max_completion_tokens: maxTokens,
             }),
         });
     } catch (err) {
@@ -1292,7 +1337,7 @@ function legacyCategorizeItems(messages) {
 async function categorizeForUser(uid, titles, apiKey) {
     const askModel = async (batch) => {
         const content = await requestOpenAICompletion(apiKey, {
-            model: 'gpt-4o-mini',
+            model: OPENAI_MODEL,
             messages: [
                 { role: 'system', content: categoryMemory.CATEGORIZE_PROMPT },
                 { role: 'user', content: JSON.stringify(batch) },
@@ -1324,14 +1369,9 @@ async function categorizeForUser(uid, titles, apiKey) {
 // is missing only when the AI request for it failed (worth retrying later).
 // ---------------------------------------------------------------------------
 exports.categorizeItems = onCall(
-    { secrets: [OPENAI_API_KEY] },
+    { secrets: [OPENAI_API_KEY], enforceAppCheck: ENFORCE_APP_CHECK, maxInstances: 5 },
     async (request) => {
-        if (!request.auth) {
-            throw new HttpsError(
-                'unauthenticated',
-                'You must be signed in to use this feature.'
-            );
-        }
+        requireVerifiedUser(request);
         const titles = categoryMemory.sanitizeTitles(request.data?.items);
         if (!titles) {
             throw new HttpsError(
@@ -1346,6 +1386,7 @@ exports.categorizeItems = onCall(
                 'OpenAI key is not configured on the server.'
             );
         }
+        await consumeAiQuota(request.auth.uid);
         const categories = await categorizeForUser(request.auth.uid, titles, apiKey);
         return { categories };
     }
